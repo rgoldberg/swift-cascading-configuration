@@ -1,0 +1,18 @@
+#
+# .github/dependabot.yaml
+# swift-cascading-configuration
+#
+---
+version: 2
+updates:
+- package-ecosystem: github-actions
+  schedule:
+    interval: daily
+  directory: /
+  groups:
+    github-actions:
+      patterns:
+      - '*'
+  labels: [dependencies]
+  commit-message:
+    prefix: ⬆️

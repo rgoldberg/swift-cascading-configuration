@@ -1,0 +1,24 @@
+#!/bin/zsh -f
+#
+# Scripts/update-dependencies
+# swift-cascading-configuration
+#
+# Copyright © 2026 Ross Goldberg
+# SPDX-License-Identifier: MIT
+#
+# Updates dependencies.
+#
+
+. "${0:A:h}/_setup-script"
+
+print_notice '⬆️​ Updating dependencies for' "${@}"
+
+if ((${#})); then
+	print_error 'Usage: update-dependencies'
+fi
+
+print_section '🍺 Homebrew'
+SCC_DO_NOT_PRINT_NOTICE='' Scripts/bootstrap
+
+print_section '🕊​ Swift'
+swift package update

@@ -1,0 +1,14 @@
+#
+# .vale/scc/CascadeFloors.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Write 'cascade floor' instead of '%s', because a cascade removes only scope components
+level: error
+ignorecase: true
+tokens:
+# Even across a line break
+- cascade\s+(?:/+\s*)?scope\s+(?:/+\s*)?floors?

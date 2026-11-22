@@ -1,0 +1,59 @@
+#!/bin/zsh -f
+#
+# Scripts/docs
+# swift-cascading-configuration
+#
+# Copyright © 2026 Ross Goldberg
+# SPDX-License-Identifier: MIT
+#
+# Builds the DocC documentation of CascadingConfiguration into .build/CascadingConfiguration.doccarchive, failing on any
+# warning or on any anchor that a page repeats, passing ${@} to docc convert (e.g., --analyze).
+#
+
+. "${0:A:h}/_setup-script"
+
+print_notice '📚 Building documentation for' "${@}"
+
+ensure_command_available jq
+
+readonly module=CascadingConfiguration
+
+dump_output="$(swift package dump-symbol-graph)"
+# shellcheck disable=SC2034
+readonly dump_output
+readonly dump_folder="${${(M)${(f)dump_output}:#Files written to *}#Files written to }"
+
+# Links only this module's symbol graphs, because docc convert would also document every other module in the folder
+# Replaces the folder of an earlier run, instead of leaving a new temporary folder after each run
+readonly symbol_graph_folder=".build/${module}.symbolgraphs"
+if [[ -e "${symbol_graph_folder}" ]]; then
+	trash "${symbol_graph_folder}"
+fi
+mkdir -p -- "${symbol_graph_folder}"
+ln -s -- "${dump_folder}/${module}"*.symbols.json "${symbol_graph_folder}"
+
+# Xcode provides docc only via xcrun, while a Swift toolchain provides it in its bin folder
+if whence docc >/dev/null; then
+	readonly -a docc=(docc)
+else
+	readonly -a docc=(xcrun docc)
+fi
+
+"${docc[@]}" convert "Sources/${module}/${module}.docc"\
+	--additional-symbol-graph-dir "${symbol_graph_folder}"\
+	--output-path ".build/${module}.doccarchive"\
+	--warnings-as-errors\
+	"${@}"
+
+# Fails on each anchor that a page repeats (e.g., for a discussion section & a topic group with the same heading),
+# because a link to the anchor reaches only its 1st occurrence
+# shellcheck disable=SC2206
+readonly -a duplicate_anchors=(${(f)"$(
+	jq -r '[.. | objects | .anchor | strings] | group_by(.)[] | select(length > 1)[0] | "\(input_filename)\t\(.)"'\
+		".build/${module}.doccarchive/data/documentation/"**/*.json
+)"})
+typeset -i exit_status=0
+for duplicate_anchor in "${duplicate_anchors[@]}"; do
+	print_error '%s repeats anchor %s' "${duplicate_anchor%%$'\t'*}" "${duplicate_anchor#*$'\t'}" || exit_status=1
+done
+exit "${exit_status}"

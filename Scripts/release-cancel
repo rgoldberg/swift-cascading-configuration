@@ -1,0 +1,31 @@
+#!/bin/zsh -f
+#
+# Scripts/release-cancel
+# swift-cascading-configuration
+#
+# Copyright © 2026 Ross Goldberg
+# SPDX-License-Identifier: MIT
+#
+# Cancels a GitHub draft release.
+#
+# Usage: release-cancel <version>
+#
+
+. "${0:A:h}/_setup-script"
+
+if (($# != 1)); then
+	print_error 'Usage: release-cancel <version>'
+fi
+
+readonly version="${1}"
+
+SCC_VERSION="${version}" print_notice '❌ Canceling release for' "${@}"
+
+ensure_command_available gh
+
+if [[ "$(gh release view "${version}" --json isDraft -q .isDraft)" != true ]]; then
+	printf $'\n' >&2
+	print_error '%s is not a draft release' "${version}"
+fi
+
+gh release delete "${version}" -y

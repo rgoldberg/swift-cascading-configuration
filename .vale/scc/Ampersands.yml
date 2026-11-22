@@ -1,0 +1,19 @@
+#
+# .vale/scc/Ampersands.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Prefer '&' to 'and' (except in 'and/or' & after a comma that separates clauses or ends a subordinate clause)
+level: error
+nonword: true
+raw:
+# Each 'and' of 'if and only if', which scc.Iff reports, is skipped
+- (?<!,\s)(?<=[\s(])and\b(?![/-]|\sonly\sif\b)
+# A qualifier that follows a comma (e.g., ', and only if') never starts a distinct clause, so it takes 'and' only after
+# a subordinate clause that the comma ends (e.g., 'whose base scope is not empty, and only if'), as scc.ClauseAmpersands
+# checks
+- '|(?<!\b(?:because|if|once|that|unless|when|where|which|while|who|whose)(?:\s+[^\s&,.:;()]+){3,})'
+- ',\sand\sonly\s(?:after|before|down|if|once|up|when)\b'

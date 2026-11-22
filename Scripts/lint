@@ -1,0 +1,261 @@
+#!/bin/zsh -f
+#
+# Scripts/lint
+# swift-cascading-configuration
+#
+# Copyright © 2026 Ross Goldberg
+# SPDX-License-Identifier: MIT
+#
+# Reports style violations without making any modifications to the code.
+#
+# Usage: lint [-A] [-L] [-V]
+#
+# -A: skip SwiftLint Analyze, which needs xcodebuild
+#
+# -L: skip Layout linting
+#
+# -V: skip Vale prose linting
+#
+# Please keep in sync with Scripts/format.
+#
+
+. "${0:A:h}/_setup-script"
+unsetopt err_exit
+
+print_notice '🚨 Linting' "${@}"
+
+zmodload zsh/zutil
+zparseopts -D -F -A received_flag A L V
+readonly -A received_flag
+if ((${#})); then
+	print_error 'Usage: lint [-A] [-L] [-V]'
+fi
+
+ensure_command_available\
+	actionlint\
+	editorconfig-checker\
+	git\
+	markdownlint-cli2\
+	shellcheck\
+	swiftformat\
+	swiftlint\
+	${received_flag[-V]-vale}\
+	yamllint\
+	zizmor ||
+	exit
+
+readonly -a files=("${(@0)"$(project_files)"}")
+readonly -a swift_files=("${(@M)files:#*.swift}")
+readonly -a markdown_files=("${(@M)files:#*.md}")
+readonly -a script_files=("${(@M)files:#Scripts/*}")
+
+integer exit_status=0
+
+print_section '🕊​ SwiftFormat'
+# Lints with SwiftFormat, passing ${@} to it
+lint_swiftformat() {
+	swiftformat --lint --color always "${@}" |& filter_swiftformat_output\
+		'\(lint mode - no files will be changed\.\)'\
+		'0/\d+ files require formatting\.'\
+		'\x1b\[31mSource input did not pass lint check\.\x1b\[0m'
+}
+if ((${#swift_files})); then
+	lint_swiftformat "${swift_files[@]}"
+	((exit_status |= ${?}))
+fi
+# Indent Swift code in Markdown by 2 spaces, because .editorconfig indents Markdown with spaces; keep each comment of an
+# example as written, because it explains the example, instead of documenting a declaration
+if ((${#markdown_files})); then
+	lint_swiftformat --indent 2 --disable docComments "${markdown_files[@]}"
+	((exit_status |= ${?}))
+fi
+
+print_section '🦅 SwiftLint'
+swiftlint --strict --quiet --reporter relative-path -- "${swift_files[@]}"
+((exit_status |= ${?}))
+
+# shellcheck disable=SC1046,SC1047,SC1072,SC1073
+if ! [[ -v 'received_flag[-A]' ]]; then
+	print_section '🔬 SwiftLint Analyze'
+	# shellcheck disable=SC1036
+	swiftlint analyze --strict --quiet --reporter relative-path --compiler-log-path\
+		=(
+			xcodebuild\
+				-scheme swift-cascading-configuration\
+				-destination "platform=macOS,arch=${CPUTYPE},variant=macos"\
+				2>&1
+		) -- "${swift_files[@]}"
+	((exit_status |= ${?}))
+	print_section '🔬 SwiftLint Analyze Tests'
+	swiftlint analyze --strict --quiet --reporter relative-path --compiler-log-path\
+		=(
+			xcodebuild\
+				-scheme swift-cascading-configuration\
+				-destination "platform=macOS,arch=${CPUTYPE},variant=macos"\
+				build-for-testing\
+				2>&1
+		)\
+		-- "${swift_files[@]}"
+	((exit_status |= ${?}))
+fi
+
+if ! [[ -v 'received_flag[-L]' ]]; then
+	print_section '📏 Layout'
+	Scripts/layout
+	((exit_status |= ${?}))
+fi
+
+print_section '〽️ Markdown'
+markdownlint-cli2 -- "${markdown_files[@]/#/:}"
+((exit_status |= ${?}))
+
+if ! [[ -v 'received_flag[-V]' ]]; then
+	print_section '📖 Vale'
+	vale --output=line -- "${markdown_files[@]}" "${swift_files[@]}" "${(@M)files:#*.y(a|)ml}"
+	((exit_status |= ${?}))
+	# Lints the full-line comments of each other file whose comments start with #, whose format Vale cannot read, as
+	# Markdown (via the comments format of .vale.ini), blanking each other line, so that each line number stays right
+	readonly -a hash_comment_files=(
+		${(M)files:#(Scripts/*|.github/CODEOWNERS|.editorconfig|.gitattributes|.gitignore|.swiftformat|.vale.ini|Brewfile)}
+	)
+	for file in "${hash_comment_files[@]}"; do
+		file_lines=("${(@f)"$(<"${file}")"}")
+		comment_lines=()
+		for line in "${file_lines[@]}"; do
+			comment_lines+=("${${(M)line:#[[:space:]]#\#[^!]*}##[[:space:]]#\#}")
+		done
+		vale_output="$(print -rl -- "${comment_lines[@]}" | vale --output=line --ext=.comments)"
+		((exit_status |= ${?}))
+		if [[ -n "${vale_output}" ]]; then
+			print -rl -- "${(@)${(@f)vale_output}/#stdin.comments:/${file}:}"
+		fi
+	done
+fi
+
+print_section '📝 YAML'
+yamllint -s -- "${(@M)files:#(*.yaml|*.yml|(*/|).yamllint)}"
+((exit_status |= ${?}))
+
+print_section '🌳 Git'
+# Checks every tracked file (not only unstaged changes) by comparing it with the empty tree
+git diff --check "$(git hash-object -t tree /dev/null)"
+((exit_status |= ${?}))
+
+print_section '💤 Zsh'
+for script in "${script_files[@]}"; do
+	/bin/zsh -fn "${script}"
+	((exit_status |= ${?}))
+done
+
+print_section '🗂​ Swift File Names'
+# Each Swift file named X+Y.swift that declares a type named Y, which needs a file named after its qualified name (e.g.,
+# X.Y.swift), or whose Y is not spelled exactly as the only nonprivate member that the file adds, iff Y names it (e.g.,
+# ConfigProvider+ignoringCascadeContext.swift), per .claude/rules/swift.md "File Naming", matching each member of an
+# extension at 1 level of indentation
+readonly -a extension_swift_files=("${(@M)swift_files:#*+*.swift}")
+for file in "${extension_swift_files[@]}"; do
+	extended_type="${${file:t:r}%%+*}"
+	suffix="${${file:t:r}#*+}"
+	member="${(L)suffix[1]}${suffix[2,-1]}"
+	type_regex="^[[:blank:]]?([a-z]+[[:blank:]]+)*(actor|class|enum|protocol|struct|typealias)[[:blank:]]+${suffix}"
+	# The name of each member that is neither private itself nor in a private extension
+	nonprivate_members=(
+		${(f)"$(
+			awk '
+				/^[[:alpha:]@]/ { is_private_scope = /(^|[[:blank:]])(fileprivate|private)[[:blank:]]/ }
+				/^[[:blank:]][a-z]/ && !is_private_scope && !/(fileprivate|private)[[:blank:]]/\
+					&& match($0, /^[[:blank:]]([a-z]+[[:blank:]]+)*(func|let|var)[[:blank:]]+[[:alnum:]_]+/) {
+					name = substr($0, RSTART, RLENGTH)
+					sub(/.*[[:blank:]]/, "", name)
+					print name
+				}
+			' "${file}"
+		)"}
+	)
+	if grep -qE "${type_regex}([^[:alnum:]_]|\$)" -- "${file}"; then
+		print_error '%s declares %s, so name it after the qualified name of %s' "${file}" "${suffix}" "${suffix}"
+		((exit_status |= 1))
+	elif [[ "${suffix}" != "${member}" && "${nonprivate_members[*]}" == "${member}" ]]; then
+		print_error '%s adds only %s, so name it %s+%s.swift' "${file}" "${member}" "${extended_type}" "${member}"
+		((exit_status |= 1))
+	elif [[ "${suffix}" == [[:lower:]]* && "${nonprivate_members[*]}" != "${suffix}" ]]; then
+		print_error '%s does not add exactly 1 nonprivate member, %s, so capitalize it' "${file}" "${suffix}"
+		((exit_status |= 1))
+	fi
+done
+
+print_section '📜 Script Conventions'
+# Reports each violation of .claude/rules/scripting.md that no other linter detects
+readonly setup_line='. "${0:A:h}/_setup-script"'
+for script in "${script_files[@]}"; do
+	script_lines=("${(@f)"$(<"${script}")"}")
+	if [[ "${script_lines[1]}" != '#!/bin/zsh -f' ]]; then
+		print_error '%s does not start with #!/bin/zsh -f' "${script}"
+		((exit_status |= 1))
+	fi
+	if [[ "${script}" != Scripts/_setup-script ]] && ! ((${script_lines[(Ie)${setup_line}]})); then
+		print_error '%s does not source Scripts/_setup-script' "${script}"
+		((exit_status |= 1))
+	fi
+done
+# Each rm instead of trash (except one that frees disk space on a Linux runner, which has no trash), each cp without -c
+# & each error printed in red instead of via print_error
+if git grep -nP '(^\s*|[;|&(]\s*)(rm(?!.*# Frees disk space on a Linux runner$)|cp(?!\s+-c\b))\s|\\e\[1;9?1m' --\
+	Scripts .github/workflows ':!Scripts/_setup-script'
+then
+	print_error 'Use trash instead of rm, cp -c instead of cp & print_error instead of printing an error in red'
+	((exit_status |= 1))
+fi
+
+print_section '🏷​ File Headers'
+# Each script & config file starts with a header that names the file, then the project, each on its own comment line
+readonly -aU header_files=(
+	${(M)files:#(.github|.vale|Scripts)/*}
+	${(M)files:#(*.y(a|)ml|.editorconfig|.gitattributes|.gitignore|.swiftformat|.vale.ini|Brewfile)}
+)
+for file in "${header_files[@]}"; do
+	file_lines=("${(@f)"$(<"${file}")"}")
+	if [[ $'\n'"${(F)file_lines[1,8]}"$'\n' != *$'\n#\n# '"${file}"$'\n# swift-cascading-configuration\n'* ]]; then
+		print_error '%s does not start with a header that names the file & the project' "${file}"
+		((exit_status |= 1))
+	fi
+done
+# GitHub Actions evaluates each if condition as an expression, so only one that starts with !, which YAML reads as a
+# tag, needs ${{…}}
+if git grep -nE '^[[:space:]]*if: \$\{\{[^!]' -- .github/workflows; then
+	print_error 'Omit ${{…}} from each if condition that does not start with !'
+	((exit_status |= 1))
+fi
+
+print_section '🕊​ SwiftFormat Options'
+# SwiftFormat reads an option without a value as an empty value (e.g., --wrap-closure-bodies as no function at all)
+if grep -nE '^--[a-z-]+[[:space:]]*$' .swiftformat; then
+	print_error 'Give each SwiftFormat option in .swiftformat a value'
+	((exit_status |= 1))
+fi
+
+print_section '🐙 ActionLint'
+actionlint -shellcheck shellcheck -- "${(@M)files:#.github/workflows/[^/]##.(yaml|yml)}"
+((exit_status |= ${?}))
+
+print_section '🌈 Zizmor'
+zizmor --color always --offline -qq -- .github | # editorconfig-checker-disable-next-line
+	sed -E $'h; s/\x1b\\[[0-9;?]*[ -/]*[@-~]|\\[[0-9;]*m//g; /^[[:space:]]*No findings to report\\. Good job![[:space:]]*\\([[:space:]]*[0-9]+ suppressed[[:space:]]*\\)[[:space:]]*$/d; g'
+((exit_status |= ${?}))
+
+print_section '🐚 ShellCheck'
+shellcheck -s bash -o all -e SC2296,SC2298,SC2299,SC2301,SC2312 -a -P SCRIPTDIR -- "${script_files[@]}"
+((exit_status |= ${?}))
+
+print_section '🐭 EditorConfig'
+editorconfig-checker -disable-max-line-length -- "${files[@]}" # Scripts/layout lints line lengths, counting tabs as 2
+((exit_status |= ${?}))
+
+print_section '🚷 Non-Executables'
+readonly -a non_executables=(${^script_files}(N^f+111))
+if (("${#non_executables[@]}")); then
+	print_error 'Not executable: %s' "${(j:, :)non_executables}"
+	((exit_status |= 1))
+fi
+
+exit "${exit_status}"

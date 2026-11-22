@@ -1,0 +1,14 @@
+#
+# .vale/scc/ContextItems.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Call a name-value pair of a context a 'context item', not an entry
+level: error
+ignorecase: true
+tokens:
+- context\sentr(?:y|ies)
+- entr(?:y|ies)\sof\s(?:a|the)\s(?:(?:key|cascade)\s)?context
