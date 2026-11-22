@@ -1,0 +1,14 @@
+#
+# .vale/scc/BaseScopeComponents.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Write 'base scope component' instead of '%s'
+level: error
+ignorecase: true
+tokens:
+# Even across a line break
+- components?\s+(?:/+\s*)?of\s+(?:/+\s*)?(?:a|its|the)\s+(?:/+\s*)?base\s+(?:/+\s*)?scope\b

@@ -1,0 +1,15 @@
+#
+# .vale/scc/ClauseAmpersands.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Use ', and' instead of '&' after a subordinate clause that the next conjunct is not part of
+level: error
+nonword: true
+raw:
+# A qualifier (e.g., '& only if') never belongs to the subordinate clause before it, so a comma must end that clause
+- (?<=\b(?:because|if|once|that|unless|when|where|which|while|who|whose)(?:\s+[^\s&,.:;()]+){3,})
+- \s&\sonly\s(?:after|before|down|if|once|up|when)\b

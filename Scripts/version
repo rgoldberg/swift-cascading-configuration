@@ -1,0 +1,35 @@
+#!/bin/zsh -f
+#
+# Scripts/version
+# swift-cascading-configuration
+#
+# Copyright © 2026 Ross Goldberg
+# SPDX-License-Identifier: MIT
+#
+# Outputs the swift-cascading-configuration version.
+#
+
+. "${0:A:h}/_setup-script"
+
+if ((${#})); then
+	print_error 'Usage: version'
+fi
+
+branch="${"$(git rev-parse --abbrev-ref HEAD)":/main}"
+if [[ "${branch}" = HEAD ]]; then
+	if ! git show-ref --verify --quiet refs/heads/main || git merge-base --is-ancestor HEAD main; then
+		branch=
+	else
+		# The nearest local branch that contains HEAD: the one with the fewest commits that HEAD lacks; [(f)1] picks the 1st
+		# line even if there is only 1, which ${(f)…} would yield as a string, not as an array
+		branch="${${(F)${(fn)"$(
+			git for-each-ref --contains HEAD --format '%(ahead-behind:HEAD) %(refname:short)' refs/heads
+		)"}}[(f)1]##* }"
+	fi
+fi
+readonly branch
+
+printf $'%s%s%s\n'\
+	"$(git describe --tags --match '[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || printf 0.0.0)"\
+	"${branch:+"-${branch}"}"\
+	"${"$(git diff-index HEAD --;git ls-files --exclude-standard --others)":+"${SCC_DIRTY_INDICATOR-+}"}"

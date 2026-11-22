@@ -1,0 +1,14 @@
+#
+# .vale/scc/Iff.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Write 'iff' instead of '%s'
+level: error
+ignorecase: true
+nonword: true
+tokens:
+- \bif (?:and|&) only if\b

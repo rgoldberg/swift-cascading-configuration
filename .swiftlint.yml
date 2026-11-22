@@ -1,0 +1,176 @@
+#
+# .swiftlint.yml
+# swift-cascading-configuration
+#
+# SwiftLint 0.65.1
+#
+---
+excluded:
+- Sources/*/Vendored
+- Tests/*/Vendored
+opt_in_rules:
+- all
+analyzer_rules:
+- all
+disabled_rules:
+- closure_body_length
+- contrasted_opening_brace
+- cyclomatic_complexity
+- discouraged_default_parameter
+- explicit_acl
+- explicit_enum_raw_value
+- explicit_self
+- explicit_top_level_acl
+- explicit_type_interface
+- fallthrough
+- file_header
+- function_body_length
+- large_tuple
+- multiple_closures_with_trailing_closure
+- no_empty_block
+- no_extension_access_modifier
+- no_grouping_extension
+- no_magic_numbers
+- prefixed_toplevel_constant
+- required_deinit
+- strict_fileprivate
+- type_body_length
+- variable_shadowing
+custom_rules:
+  comment_period:
+    name: Comment Period
+    regex: //(?!/)[^\n]*[^.\n](?<!etc)\.$(?!\n[ \t]*//(?!/))
+    match_kinds: [comment, comment.url]
+    message: Omit the period from the end of an ordinary (`//`) comment
+  doc_comment_period:
+    name: DocC Comment Period
+    # Exempts a list item, but not a callout (e.g., `- Returns:`) or a parameter item (e.g., `- name:`)
+    regex: '///(?![ \t]*(?:https?://|[-*+] (?![A-Za-z]\w*(?: [^\s:]+)?: )|```))[^\n]*[^.:!?\s\n]$(?!\n[ \t]*///)'
+    match_kinds: [doccomment, doccomment.field, comment.url]
+    message: End each sentence of a DocC (`///`) comment with a period
+  doc_comment_callout_blank_line:
+    name: DocC Callout Blank Line
+    # Exempts a callout that follows another callout, or a continuation line of one
+    regex: '///[ \t](?![-\s])[^\n]*\n[ \t]*///[ \t]+- [A-Z][A-Za-z]*(?: [^\s:]+)?:'
+    match_kinds: [doccomment, doccomment.field, comment.url]
+    message: Precede the 1st callout (e.g., `- Parameters:`) of a DocC (`///`) comment with a blank `///` line
+  unlinked_swift_configuration_symbol:
+    name: Unlinked Swift Configuration Symbol
+    # Matches each type that `CascadingConfiguration.md` lists & each requirement of `ConfigProvider`
+    regex: |-
+      (?x)///[^\n]*(?<!`)`(?:
+        (?:
+          AbsoluteConfigKey|AccessEvent|AccessReporter|BroadcastingAccessReporter|ConfigBytesFromBase64StringDecoder
+          |ConfigBytesFromHexStringDecoder|ConfigBytesFromStringDecoder|ConfigContent|ConfigContextValue|ConfigKey
+          |ConfigProvider|ConfigReader|ConfigSnapshot|ConfigSnapshotReader|ConfigType|ConfigUpdatesAsyncSequence
+          |ConfigValue|DirectoryFilesProvider|EnvironmentVariablesProvider|ExpressibleByConfigInt
+          |ExpressibleByConfigString|FileAccessLogger|FileConfigSnapshot|FileParsingOptions|FileProvider
+          |InMemoryProvider|KeyMappingProvider|LookupResult|MutableInMemoryProvider|SecretsSpecifier
+        )\b
+        |providerName\b
+        |(?:value|fetchValue|watchValue|snapshot|watchSnapshot)\(
+      )[^`\n]*`(?!`)
+    match_kinds: [doccomment, doccomment.field]
+    message: Link each Swift Configuration symbol in a DocC (`///`) comment (e.g., ``` ``ConfigReader`` ```)
+  unaliased_key_context:
+    name: Unaliased Key Context
+    regex: '(?<!typealias Context = )\[String: ConfigContextValue\]'
+    message: 'Use `ConfigKey.Context` instead of `[String: ConfigContextValue]`'
+  one_line_closure_shorthand_arguments:
+    name: 1-Line Closure Shorthand Arguments
+    regex: \{ *[a-z][A-Za-z0-9_]*( *, *[a-z][A-Za-z0-9_]*)* in [^{}\n]*(\{[^{}\n]*\}[^{}\n]*)*\}
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: Use shorthand argument names (e.g., `$0`) in a 1-line closure
+  unjoined_prefix:
+    name: Unjoined Prefix
+    # Matches every kind, because Vale does not read code (e.g., a raw identifier test name)
+    regex: \b[Nn]on (?=[a-z])
+    message: Join the prefix `non` to its word (e.g., `nonempty`)
+deployment_target:
+  macOS_deployment_target: 15
+  macOSApplicationExtension_deployment_target: 15
+  iOS_deployment_target: 18
+  iOSApplicationExtension_deployment_target: 18
+  tvOS_deployment_target: 18
+  tvOSApplicationExtension_deployment_target: 18
+  watchOS_deployment_target: 11
+  watchOSApplicationExtension_deployment_target: 11
+file_length:
+  ignore_comment_only_lines: true
+  warning: 500
+file_types_order:
+  order:
+  - main_type
+  - supporting_type
+  - extension
+  - preview_provider
+  - library_content_provider
+force_unwrapping:
+  ignored_literal_argument_functions: []
+function_parameter_count:
+  warning: 6
+indentation_width:
+  indentation_width: 2
+  include_multiline_strings: false
+line_length:
+  ignores_multiline_strings: true
+  ignores_regex_literals: true
+modifier_order:
+  preferred_modifier_order:
+  - acl
+  - setterACL
+  - override
+  - isolation
+  - dynamic
+  - mutators
+  - lazy
+  - final
+  - required
+  - convenience
+  - typeMethods
+  - owned
+multiline_arguments:
+  first_argument_location: next_line
+non_optional_string_data_conversion:
+  include_variables: true
+number_separator:
+  minimum_length: 6
+opening_brace:
+  ignore_multiline_statement_conditions: true
+operator_usage_whitespace:
+  skip_aligned_constants: false
+optional_data_string_conversion:
+  include_implicit_init: true
+prefer_key_path:
+  restrict_to_standard_functions: false
+private_over_fileprivate:
+  validate_extensions: true
+redundant_self:
+  only_in_closures: false
+redundant_type_annotation:
+  consider_default_literal_types_redundant: true
+trailing_comma:
+  mandatory_comma: true
+trailing_whitespace:
+  ignores_comments: false
+type_contents_order:
+  order:
+  - case
+  - associated_type
+  - type_alias
+  - subtype
+  - type_property
+  - type_method
+  - instance_property
+  - ib_inspectable
+  - ib_outlet
+  - initializer
+  - deinitializer
+  - view_life_cycle_method
+  - ib_action
+  - subscript
+  - other_method
+unneeded_override:
+  affect_initializers: true
+vertical_whitespace_between_cases:
+  separation: never

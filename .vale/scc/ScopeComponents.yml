@@ -1,0 +1,17 @@
+#
+# .vale/scc/ScopeComponents.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Call each component of a key's scope a 'scope component', not a scope
+level: error
+ignorecase: true
+tokens:
+- (?:fewer|innermost|leading|more|no|other)\sscopes
+- number\sof\sscopes
+- scopes\sthat\sare\sprepended
+# A single scope component (e.g., '1 more scope'), never a scope context, even across a line break
+- (?:as\sa|innermost|more|other)\sscope\b(?!\s+(?:/+\s*)?(?:component|context))

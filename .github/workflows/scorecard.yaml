@@ -1,0 +1,55 @@
+#
+# .github/workflows/scorecard.yaml
+# swift-cascading-configuration
+#
+---
+name: OSSF Scorecard
+on:
+  branch_protection_rule:
+    types: [created, deleted, edited]
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+  - cron: 27 21 * * 4
+    timezone: America/New_York
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    if: github.event.repository.default_branch == github.ref_name || github.event_name == 'pull_request'
+    permissions:
+      security-events: write
+      id-token: write
+    steps:
+    - name: 🛒 Checkout repo
+      env:
+        GIT_CONFIG_COUNT: 1
+        GIT_CONFIG_KEY_0: init.defaultBranch
+        GIT_CONFIG_VALUE_0: ${{github.event.repository.default_branch}}
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: 📊 Run Scorecard analysis
+      uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+      with:
+        results_file: results.sarif
+        results_format: sarif
+        repo_token: ${{github.token}}
+        publish_results: ${{github.event_name != 'pull_request'}}
+
+    - name: 📦 Upload SARIF artifact
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: SARIF file
+        path: results.sarif
+        retention-days: 5
+
+    - name: 📤 Upload SARIF to code scanning
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: results.sarif

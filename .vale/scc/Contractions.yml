@@ -1,0 +1,17 @@
+#
+# .vale/scc/Contractions.yml
+# swift-cascading-configuration
+#
+# Vale 3.28.1
+#
+---
+extends: existence
+message: Expand the contraction '%s'
+level: error
+ignorecase: true
+nonword: true
+tokens:
+- \b\w+n['’]t\b
+- \b\w+['’](?:re|ve|ll|m|d)\b
+# Each 's of a contraction, never of a possessive
+- \b(?:it|that|there|here|what|where|who|how|let)['’]s\b
