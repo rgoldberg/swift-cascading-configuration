@@ -55,15 +55,15 @@ jobs:
           exit 2
         fi
         if ((${#TITLE} > 64)); then
-          printf $'::error::Title contains more than 64 characters: %s\n' "${(q)TITLE}" >&2
+          printf $'::error::Title contains more than 64 characters: %s\n' "${(q+)TITLE}" >&2
           exit 3
         fi
         if [[ "${TITLE}" =~ [[:cntrl:]] ]]; then
-          printf $'::error::Title contains control characters: %s\n' "${(q)TITLE}" >&2
+          printf $'::error::Title contains control characters: %s\n' "${(q+)TITLE}" >&2
           exit 4
         fi
         if [[ "${TITLE}" = (' '*|*' ') ]]; then
-          printf $'::error::Title begins or ends with a space: %s\n' "${(q)TITLE}" >&2
+          printf $'::error::Title begins or ends with a space: %s\n' "${(q+)TITLE}" >&2
           exit 5
         fi
 

@@ -87,10 +87,12 @@ jobs:
         fi
         installer -pkg "${RUNNER_TEMP}/swiftly.pkg" -target CurrentUserHomeDirectory
         path=(~/.swiftly/bin "${path[@]}")
+        # Runs outside the checkout, so that Swiftly sets its global default instead of rewriting .swift-version
+        cd "${RUNNER_TEMP}"
         swiftly init -ny --skip-install
         swiftly install -y --use "${SWIFT_VERSION}"
-        swiftly link latest
-        printf $'%s\n' ~/.swiftly/bin >>"${GITHUB_PATH}"
+        # Adds the toolchain itself, because the Swiftly swift proxy would use the toolchain that .swift-version names
+        printf $'%s/usr/bin\n' "$(swiftly use --print-location)" >>"${GITHUB_PATH}"
 
     - &test-dependency-versions
       name: 🧪 Build & test with oldest & newest dependencies

@@ -102,8 +102,12 @@ ensure_command_available() {
 	local command
 	for command in "${@}"; do
 		if ! whence -- "${command}" >/dev/null; then
-			print_error $'%1$s is not installed. Run \'Scripts/bootstrap\' or \'brew install %1$s\'.' "${command}" ||
-				return_status=1
+			# Only macOS gets these tools from Homebrew (e.g., Linux CI installs jq via apt)
+			if [[ "${OSTYPE}" == darwin* ]]; then
+				print_error $'%1$s is not installed. Run \'Scripts/bootstrap\' or \'brew install %1$s\'.' "${command}"
+			else
+				print_error '%s is not installed.' "${command}"
+			fi || return_status=1
 		fi
 	done
 	return "${return_status}"

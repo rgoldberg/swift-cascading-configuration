@@ -31,6 +31,7 @@ if ((${#})); then
 	print_error 'Usage: lint [-A] [-L] [-V]'
 fi
 
+# shellcheck disable=SC2086
 ensure_command_available\
 	actionlint\
 	editorconfig-checker\
@@ -74,29 +75,30 @@ print_section '🦅 SwiftLint'
 swiftlint --strict --quiet --reporter relative-path -- "${swift_files[@]}"
 ((exit_status |= ${?}))
 
-# shellcheck disable=SC1046,SC1047,SC1072,SC1073
 if ! [[ -v 'received_flag[-A]' ]]; then
 	print_section '🔬 SwiftLint Analyze'
-	# shellcheck disable=SC1036
-	swiftlint analyze --strict --quiet --reporter relative-path --compiler-log-path\
-		=(
-			xcodebuild\
-				-scheme swift-cascading-configuration\
-				-destination "platform=macOS,arch=${CPUTYPE},variant=macos"\
-				2>&1
-		) -- "${swift_files[@]}"
-	((exit_status |= ${?}))
-	print_section '🔬 SwiftLint Analyze Tests'
-	swiftlint analyze --strict --quiet --reporter relative-path --compiler-log-path\
-		=(
-			xcodebuild\
-				-scheme swift-cascading-configuration\
-				-destination "platform=macOS,arch=${CPUTYPE},variant=macos"\
-				build-for-testing\
-				2>&1
-		)\
-		-- "${swift_files[@]}"
-	((exit_status |= ${?}))
+	# Builds the library & tests into a new folder, so that the log holds the compiler invocation of each file
+	derived_data_folder="$(mktemp -d)"
+	readonly derived_data_folder
+	readonly xcodebuild_log="${derived_data_folder}/xcodebuild.log"
+	# shellcheck disable=SC2154
+	if xcodebuild build-for-testing\
+		-scheme swift-cascading-configuration\
+		-destination "platform=macOS,arch=${CPUTYPE},variant=macos"\
+		-derivedDataPath "${derived_data_folder}"\
+		>"${xcodebuild_log}" 2>&1
+	then
+		# Passes absolute paths, because SwiftLint matches no relative path with a compiler invocation in the log, so it
+		# would analyze no file
+		swiftlint analyze --strict --quiet --reporter relative-path --compiler-log-path "${xcodebuild_log}"\
+			-- "${swift_files[@]:A}"
+		((exit_status |= ${?}))
+	else
+		print -r -- "$(<"${xcodebuild_log}")"
+		print_error 'xcodebuild failed'
+		((exit_status |= 1))
+	fi
+	trash "${derived_data_folder}"
 fi
 
 if ! [[ -v 'received_flag[-L]' ]]; then
@@ -115,12 +117,14 @@ if ! [[ -v 'received_flag[-V]' ]]; then
 	((exit_status |= ${?}))
 	# Lints the full-line comments of each other file whose comments start with #, whose format Vale cannot read, as
 	# Markdown (via the comments format of .vale.ini), blanking each other line, so that each line number stays right
+	# shellcheck disable=SC2206
 	readonly -a hash_comment_files=(
 		${(M)files:#(Scripts/*|.github/CODEOWNERS|.editorconfig|.gitattributes|.gitignore|.swiftformat|.vale.ini|Brewfile)}
 	)
 	for file in "${hash_comment_files[@]}"; do
 		file_lines=("${(@f)"$(<"${file}")"}")
 		comment_lines=()
+		# shellcheck disable=SC2034
 		for line in "${file_lines[@]}"; do
 			comment_lines+=("${${(M)line:#[[:space:]]#\#[^!]*}##[[:space:]]#\#}")
 		done
@@ -159,6 +163,7 @@ for file in "${extension_swift_files[@]}"; do
 	member="${(L)suffix[1]}${suffix[2,-1]}"
 	type_regex="^[[:blank:]]?([a-z]+[[:blank:]]+)*(actor|class|enum|protocol|struct|typealias)[[:blank:]]+${suffix}"
 	# The name of each member that is neither private itself nor in a private extension
+	# shellcheck disable=SC2206
 	nonprivate_members=(
 		${(f)"$(
 			awk '
@@ -186,6 +191,7 @@ done
 
 print_section '📜 Script Conventions'
 # Reports each violation of .claude/rules/scripting.md that no other linter detects
+# shellcheck disable=SC2016
 readonly setup_line='. "${0:A:h}/_setup-script"'
 for script in "${script_files[@]}"; do
 	script_lines=("${(@f)"$(<"${script}")"}")
@@ -209,6 +215,7 @@ fi
 
 print_section '🏷​ File Headers'
 # Each script & config file starts with a header that names the file, then the project, each on its own comment line
+# shellcheck disable=SC2206
 readonly -aU header_files=(
 	${(M)files:#(.github|.vale|Scripts)/*}
 	${(M)files:#(*.y(a|)ml|.editorconfig|.gitattributes|.gitignore|.swiftformat|.vale.ini|Brewfile)}
@@ -223,6 +230,7 @@ done
 # GitHub Actions evaluates each if condition as an expression, so only one that starts with !, which YAML reads as a
 # tag, needs ${{…}}
 if git grep -nE '^[[:space:]]*if: \$\{\{[^!]' -- .github/workflows; then
+	# shellcheck disable=SC2016
 	print_error 'Omit ${{…}} from each if condition that does not start with !'
 	((exit_status |= 1))
 fi
@@ -252,6 +260,7 @@ editorconfig-checker -disable-max-line-length -- "${files[@]}" # Scripts/layout 
 ((exit_status |= ${?}))
 
 print_section '🚷 Non-Executables'
+# shellcheck disable=SC1036,SC2206
 readonly -a non_executables=(${^script_files}(N^f+111))
 if ((${#non_executables[@]})); then
 	print_error 'Not executable: %s' "${(j:, :)non_executables}"

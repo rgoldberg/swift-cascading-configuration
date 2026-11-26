@@ -5,8 +5,7 @@
 ---
 name: OSSF Scorecard
 on:
-  branch_protection_rule:
-    types: [created, deleted, edited]
+  branch_protection_rule: {}
   pull_request:
     branches: [main]
   push:
