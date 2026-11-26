@@ -56,8 +56,8 @@ print_section '🕊​ SwiftFormat'
 lint_swiftformat() {
 	swiftformat --lint --color always "${@}" |& filter_swiftformat_output\
 		'\(lint mode - no files will be changed\.\)'\
-		'0/\d+ files require formatting\.'\
-		'\x1b\[31mSource input did not pass lint check\.\x1b\[0m'
+		'0/[0-9]+ files require formatting\.'\
+		$'\e\\[31mSource input did not pass lint check\\.\e\\[0m'
 }
 if ((${#swift_files})); then
 	lint_swiftformat "${swift_files[@]}"
