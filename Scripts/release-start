@@ -45,7 +45,7 @@ if [[ -z "${title}" ]]; then
 	print_error 'Title is empty' || exit 1
 fi
 
-if (("${#title}" > 64)); then
+if ((${#title} > 64)); then
 	print_error 'Title %s contains more than 64 characters' "${(q+)title}" || exit 2
 fi
 

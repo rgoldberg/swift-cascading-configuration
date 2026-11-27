@@ -57,18 +57,24 @@ jobs:
           printf $'::error::Tag %s SSH signature is not trusted; delete the tag\n' "${GITHUB_REF_NAME}" >&2
           exit 3
         fi
+        # The signature attests only to the tag object, whose own name must be that of the pushed tag
+        if [[ "$(git tag -l --format='%(tag)' "${GITHUB_REF_NAME}")" != "${GITHUB_REF_NAME}" ]]; then
+          printf $'::error::Tag %s holds the tag object of another tag; delete the tag\n' "${GITHUB_REF_NAME}" >&2
+          exit 4
+        fi
 
     - name: 🌿 Verify version tag is on default branch
       env:
         DEFAULT_BRANCH: ${{github.event.repository.default_branch}}
       run: |
-        if ! git merge-base --is-ancestor "${GITHUB_SHA}" "origin/${DEFAULT_BRANCH}"; then
+        # Checks the commit of the fetched tag, which the other steps check, too
+        if ! git merge-base --is-ancestor "${GITHUB_REF_NAME}^{commit}" "origin/${DEFAULT_BRANCH}"; then
           printf\
             $'::error::Tag %s is not on the %s branch; delete the tag\n'\
             "${GITHUB_REF_NAME}"\
             "${DEFAULT_BRANCH}"\
             >&2
-          exit 4
+          exit 5
         fi
 
     - name: ⚖️ Verify draft release target & title match tag
@@ -82,28 +88,31 @@ jobs:
         ) || true
         readonly draft_target draft_title
         if [[ -z "${draft_title}" ]]; then
-          printf $'::error::Failed to find draft release for tag %s; delete the tag\n' "${GITHUB_REF_NAME}" >&2
-          exit 5
+          printf\
+            $'::error::Failed to find draft release for valid tag %s; create its draft release, then rerun this job\n'\
+            "${GITHUB_REF_NAME}"\
+            >&2
+          exit 6
         fi
         tag_commit="$(git rev-parse "${GITHUB_REF_NAME}^{commit}")"
         readonly tag_commit
         if [[ "${draft_target}" != "${tag_commit}" ]]; then
           printf\
-            $'::error::Draft release target (%s) does not match tag commit (%s); delete the tag\n'\
+            $'::error::Draft release target (%s) does not match tag commit (%s); fix the draft, then rerun this job\n'\
             "${draft_target}"\
             "${tag_commit}"\
             >&2
-          exit 6
+          exit 7
         fi
         tag_title="${GITHUB_REF_NAME}: $(git tag -l --format='%(contents:subject)' "${GITHUB_REF_NAME}")"
         readonly tag_title
         if [[ "${draft_title}" != "${tag_title}" ]]; then
           printf\
-            $'::error::Draft release title (%s) does not match tag title (%s); delete the tag\n'\
+            $'::error::Draft release title (%s) does not match tag title (%s); fix the draft, then rerun this job\n'\
             "${draft_title}"\
             "${tag_title}"\
             >&2
-          exit 7
+          exit 8
         fi
 
     - name: 📢 Publish release

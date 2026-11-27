@@ -30,7 +30,7 @@ readonly -a installed_formulae
 bootstrap_formulae=("${(f)$(HOMEBREW_NO_ENV_HINTS=1 brew deps --union "${(f)$(brew bundle list --formulae)}")}")
 readonly -a bootstrap_formulae
 # shellcheck disable=SC2086
-if (("${#installed_formulae:*bootstrap_formulae}")); then
+if ((${#installed_formulae:*bootstrap_formulae})); then
 	brew upgrade --overwrite -q -- ${installed_formulae:*bootstrap_formulae} || true
 fi
 brew bundle upgrade -q "${@}"

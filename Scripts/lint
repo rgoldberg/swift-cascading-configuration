@@ -141,8 +141,9 @@ yamllint -s -- "${(@M)files:#(*.yaml|*.yml|(*/|).yamllint)}"
 ((exit_status |= ${?}))
 
 print_section '🌳 Git'
-# Checks every tracked file (not only unstaged changes) by comparing it with the empty tree
-git diff --check "$(git hash-object -t tree /dev/null)"
+# Checks every tracked file (not only unstaged changes) by comparing it with the empty tree, except each vendored file,
+# which is kept verbatim
+git diff --check "$(git hash-object -t tree /dev/null)" -- . ':!:Sources/*/Vendored/*' ':!:Tests/*/Vendored/*'
 ((exit_status |= ${?}))
 
 print_section '💤 Zsh'
@@ -199,18 +200,30 @@ for script in "${script_files[@]}"; do
 		print_error '%s does not start with #!/bin/zsh -f' "${script}"
 		((exit_status |= 1))
 	fi
-	if [[ "${script}" != Scripts/_setup-script ]] && ! ((${script_lines[(Ie)${setup_line}]})); then
-		print_error '%s does not source Scripts/_setup-script' "${script}"
+	# Compares the 1st line that is neither empty nor a comment
+	if [[ "${script}" != Scripts/_setup-script && "${${(@)script_lines:#(|\#*)}[1]-}" != "${setup_line}" ]]; then
+		print_error '%s does not start by sourcing Scripts/_setup-script' "${script}"
 		((exit_status |= 1))
 	fi
 done
 # Each rm instead of trash (except one that frees disk space on a Linux runner, which has no trash), each cp without -c
 # & each error printed in red instead of via print_error
-if git grep -nP '(^\s*|[;|&(]\s*)(rm(?!.*# Frees disk space on a Linux runner$)|cp(?!\s+-c\b))\s|\\e\[1;9?1m' --\
-	Scripts .github/workflows ':!Scripts/_setup-script'
-then
+# shellcheck disable=SC2034
+readonly -a rm_cp_red_regex_parts=(
+	# Each start of a command
+	'(^\s*|[;|&({]\s*|\b(sudo|then|do|else|if|while|until|command|builtin|exec|xargs|nohup|time)\s+|!\s*)'
+	'(rm(?!.*# Frees disk space on a Linux runner$)|cp(?!(\s+-\w+)*\s+-\w*c))\s'
+	'|\\e\[(1;)?[39]1m'
+)
+if git grep --untracked -nP "${(j::)rm_cp_red_regex_parts}" -- Scripts .github/workflows ':!Scripts/_setup-script'; then
 	print_error '%s (or end an rm that frees disk space on a Linux runner with # Frees disk space on a Linux runner)'\
 		'Use trash instead of rm, cp -c instead of cp & print_error instead of printing an error in red'
+	((exit_status |= 1))
+fi
+# Each quoted expansion in an arithmetic expression, which never needs quotes
+if git grep --untracked -nE '\(\("' -- Scripts .github/workflows; then
+	# shellcheck disable=SC2016
+	print_error 'Omit the quotes from each expansion in an arithmetic expression (e.g., ((${#x})))'
 	((exit_status |= 1))
 fi
 
@@ -228,11 +241,41 @@ for file in "${header_files[@]}"; do
 		((exit_status |= 1))
 	fi
 done
+
+print_section '⚫ Comment Periods'
+# Each ordinary # comment after the header of a script or config file (whose description is written in sentences) ends
+# without a period, like each ordinary // comment, which SwiftLint checks
+integer has_comment_period=0
+for file in "${header_files[@]}"; do
+	file_lines=("${(@f)"$(<"${file}")"}")
+	# Starts at the 1st line that is not a comment, which ends the header
+	for ((line_number = ${file_lines[(i)^\#*]}; line_number <= ${#file_lines}; line_number++)); do
+		if [[
+			"${file_lines[line_number]}" == [[:space:]]#\#\ *[^.]. && "${file_lines[line_number]}" != *etc.
+			&& "${file_lines[line_number + 1]-}" != [[:space:]]#\#*
+		]]; then
+			print -r -- "${file}:${line_number}: ${file_lines[line_number]}"
+			has_comment_period=1
+		fi
+	done
+done
+if ((has_comment_period)); then
+	print_error 'Omit the period from the end of each ordinary # comment'
+	((exit_status |= 1))
+fi
+
+print_section '⚙️​ Workflow Conditions & References'
 # GitHub Actions evaluates each if condition as an expression, so only one that starts with !, which YAML reads as a
 # tag, needs ${{…}}
-if git grep -nE '^[[:space:]]*if: \$\{\{[^!]' -- .github/workflows; then
+if git grep --untracked -nE '^[[:space:]]*if: \$\{\{[^!]' -- .github/workflows; then
 	# shellcheck disable=SC2016
 	print_error 'Omit ${{…}} from each if condition that does not start with !'
+	((exit_status |= 1))
+fi
+# Each checkout of another repository pinned to a commit, which Dependabot cannot update, unlike an action reference
+# (e.g., one of a composite action of that repository)
+if git grep --untracked -nE '^[[:space:]]+ref: [0-9a-f]{40}\b' -- .github/workflows; then
+	print_error 'Reference the code of another repository via a uses: that Dependabot updates, not a pinned checkout'
 	((exit_status |= 1))
 fi
 
@@ -263,7 +306,7 @@ editorconfig-checker -disable-max-line-length -- "${files[@]}" # Scripts/layout 
 print_section '🚷 Non-Executables'
 # shellcheck disable=SC1036,SC2206
 readonly -a non_executables=(${^script_files}(N^f+111))
-if (("${#non_executables[@]}")); then
+if ((${#non_executables[@]})); then
 	print_error 'Not executable: %s' "${(j:, :)non_executables}"
 	((exit_status |= 1))
 fi

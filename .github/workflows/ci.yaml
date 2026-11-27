@@ -164,14 +164,12 @@ jobs:
 
     - *checkout
 
-    - name: 🛒 Checkout swiftlang/github-workflows
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        repository: swiftlang/github-workflows
-        # Release 0.0.19
-        ref: e8b910942e79fb2c0654a87804d8f16e2304285c
-        path: github-workflows
-        persist-credentials: false
+    - name: 🛒 Locate the scripts of swiftlang/github-workflows
+      id: workflows-scripts
+      # editorconfig-checker-disable
+      # yamllint disable-line rule:line-length
+      uses: swiftlang/github-workflows/.github/actions/workflows-scripts@e8b910942e79fb2c0654a87804d8f16e2304285c # 0.0.19
+      # editorconfig-checker-enable
 
     - name: 🕊 Hide the Swift of the runner image
       # The script below installs the Swift that its Swift SDK for Android needs only if no Swift is installed
@@ -185,12 +183,13 @@ jobs:
 
     - name: 🏗 Install Swift SDK for Android & build library & tests
       env:
+        SCRIPTS_DIRECTORY: ${{steps.workflows-scripts.outputs.scripts_directory}}
         SWIFT_VERSION: ${{matrix.swift}}
       run: |
         # Passes the default of the android_ndk_versions input of the swift_package_test.yml of the release of
         # swiftlang/github-workflows that an earlier step uses, instead of the older default of the script (r27d), so
         # review it whenever Dependabot updates that release
-        github-workflows/.github/workflows/scripts/install-and-build-with-sdk.sh\
+        "${SCRIPTS_DIRECTORY}/install-and-build-with-sdk.sh"\
           --android\
           --flags=--build-tests\
           --build-command='swift build'\
@@ -214,7 +213,9 @@ jobs:
         df -h
 
     - name: 🧪 Run tests in the Android emulator
-      run: github-workflows/.github/workflows/scripts/android/android-emulator-tests.sh ${=ANDROID_SDK_TRIPLES}
+      env:
+        SCRIPTS_DIRECTORY: ${{steps.workflows-scripts.outputs.scripts_directory}}
+      run: '"${SCRIPTS_DIRECTORY}/android/android-emulator-tests.sh" ${=ANDROID_SDK_TRIPLES}'
 
   build-test-windows:
     name: Build & Test (Windows, ${{matrix.swift}})

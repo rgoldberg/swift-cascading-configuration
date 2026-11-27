@@ -54,7 +54,7 @@ jobs:
           printf $'::error::Title is empty\n' >&2
           exit 2
         fi
-        if (("${#TITLE}" > 64)); then
+        if ((${#TITLE} > 64)); then
           printf $'::error::Title %s contains more than 64 characters\n' "${(q+)TITLE}" >&2
           exit 3
         fi

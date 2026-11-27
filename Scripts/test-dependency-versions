@@ -28,6 +28,6 @@ if ! (swift package reset && swift package update && Scripts/build "${@}" && Scr
 	failed_versions+=(newest)
 fi
 
-if (("${#failed_versions}")); then
+if ((${#failed_versions})); then
 	print_error 'Failed with the %s dependency versions' "${(j: & :)failed_versions}"
 fi

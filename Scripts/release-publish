@@ -24,8 +24,10 @@ printf $'\n'
 
 ensure_command_available gh
 
-gh_repo_url="$(gh repo view --json url -q .url)"
-readonly gh_repo_url
+read -r gh_repo_url default_branch < <(
+	gh repo view --json url,defaultBranchRef -q '.url + " " + .defaultBranchRef.name'
+)
+readonly gh_repo_url default_branch
 
 read -r target title < <(
 	gh release view "${version}"\
@@ -35,6 +37,10 @@ read -r target title < <(
 readonly target title
 if [[ -z "${title}" ]]; then
 	print_error 'Draft release %s not found on GitHub' "${version}"
+fi
+# tag-pushed.yaml requires the title of the draft release to be the version, then ': ', then the subject of the tag
+if [[ "${title}" != "${version}: "?* ]]; then
+	print_error 'Draft release %s is not titled %s: <title>' "${version}" "${version}"
 fi
 
 git fetch -q "${gh_repo_url}.git" "${target}"
@@ -49,7 +55,18 @@ if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
 else
 	git -c gpg.format=ssh tag -s --cleanup=whitespace "${version}" -m "${title#"${version}": }" "${target}"
 fi
-# Verifies the tag as tag-pushed.yaml does, so that a tag that it would reject never becomes public
-git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag -- "${version}"
-printf $'Created signed tag %s for reference %s & pushing to %s\n\n' "${version}" "${target}" "${gh_repo_url}"
+# Verifies the tag as tag-pushed.yaml does (trusting only the signers that the default branch lists now), so that a tag
+# that it would reject never becomes public
+git fetch -q "${gh_repo_url}.git" "${default_branch}"
+allowed_signers_file="$(mktemp)"
+readonly allowed_signers_file
+git show FETCH_HEAD:.github/allowed_signers >"${allowed_signers_file}"
+integer verify_status=0
+git -c "gpg.ssh.allowedSignersFile=${allowed_signers_file}" verify-tag -- "${version}" || verify_status=${?}
+trash "${allowed_signers_file}"
+if ((verify_status)); then
+	# shellcheck disable=SC2016
+	print_error 'Tag %1$s has no trusted signature; delete it via git tag -d %1$s, then rerun' "${version}"
+fi
+printf $'Signed tag %s targets %s; pushing to %s\n\n' "${version}" "${target}" "${gh_repo_url}"
 git push "${gh_repo_url}.git" tag "${version}"
