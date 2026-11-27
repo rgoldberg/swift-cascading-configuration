@@ -39,7 +39,7 @@ fi
 if [[ -v 'received_flag[-x]' ]]; then
 	# shellcheck disable=SC1036
 	readonly -a generated_folders=(.swiftpm(N/) .index-build(N/))
-	if (("${#generated_folders}")); then
+	if ((${#generated_folders})); then
 		trash "${generated_folders[@]}"
 	fi
 fi

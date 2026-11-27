@@ -20,8 +20,8 @@ zparseopts -D -E -F -a lint_flags A L V S+:=skip_options
 readonly -a lint_flags skip_options
 
 readonly -a all_checks=(lint build test docs api-breakage)
-# shellcheck disable=SC2034
-readonly -a skipped_checks=(${${skip_options:#-S}#-S})
+# shellcheck disable=SC2034,SC2206
+readonly -a skipped_checks=(${skip_options:#-S})
 readonly -a selected_checks=("${@:-${all_checks[@]}}")
 
 # shellcheck disable=SC2206
@@ -41,7 +41,8 @@ for check in ${${all_checks:*selected_checks}:|skipped_checks}; do
 done
 
 if ((${#failed_checks})); then
-	print_error 'Failed checks: %s%s%s'\
+	print_error 'Failed check%s: %s%s%s'\
+		"${failed_checks[2]+s}"\
 		"${(j:, :)failed_checks[1,-2]}"\
 		"${failed_checks[2]+ & }"\
 		"${failed_checks[-1]}"
