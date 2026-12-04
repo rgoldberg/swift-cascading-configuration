@@ -70,8 +70,9 @@ section=''
 pattern=''
 # Marks each ** of a glob while its other * are converted
 readonly double_star_mark=$'\0'
-# shellcheck disable=SC2066
-for line in "${(@f)"$(<.editorconfig)"}"; do
+editorconfig_lines=("${(@f)"$(<.editorconfig)"}")
+readonly -a editorconfig_lines
+for line in "${editorconfig_lines[@]}"; do
 	if [[ "${line}" =~ ${editorconfig_section_regex} ]]; then
 		section="${match[1]}"
 	elif [[ -n "${section}" && "${line}" =~ ${editorconfig_max_line_length_regex} ]]; then
