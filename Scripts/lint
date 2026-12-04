@@ -116,8 +116,19 @@ markdownlint-cli2 -- "${markdown_files[@]/#/:}"
 
 if ! [[ -v 'received_flag[-V]' ]]; then
 	print_section '📖 Vale'
-	vale --output=line -- "${markdown_files[@]}" "${swift_files[@]}" "${(@M)files:#*.y(a|)ml}"
+	# Captures Vale's warnings (e.g., W101 for a grammar that vale sync has not installed, without which Vale reads each
+	# comment line separately, so it reports false findings), which Vale prints to stderr without failing
+	{
+		vale_warnings="$(
+			vale --output=line -- "${markdown_files[@]}" "${swift_files[@]}" "${(@M)files:#*.y(a|)ml}" 2>&1 >&3
+		)"
+	} 3>&1
 	((exit_status |= ${?}))
+	if [[ -n "${vale_warnings}" ]]; then
+		print -r -- "${vale_warnings}" >&2
+		print_error 'Fix each Vale warning (e.g., run vale sync to install each grammar that .vale.ini lists)'
+		((exit_status |= 1))
+	fi
 	# Lints the full-line comments of each other file whose comments start with #, whose format Vale cannot read, as
 	# Markdown (via the comments format of .vale.ini), blanking each other line, so that each line number stays right
 	# shellcheck disable=SC2206
