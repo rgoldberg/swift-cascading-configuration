@@ -20,7 +20,6 @@
 #
 
 . "${0:A:h}/_setup-script"
-unsetopt err_exit
 
 print_notice '🚨 Linting' "${@}"
 
@@ -42,13 +41,15 @@ ensure_command_available\
 	swiftlint\
 	${received_flag[-V]-vale}\
 	yamllint\
-	zizmor ||
-	exit
+	zizmor
 
 readonly -a files=("${(@0)"$(project_files)"}")
 readonly -a swift_files=("${(@M)files:#*.swift}")
 readonly -a markdown_files=("${(@M)files:#*.md}")
 readonly -a script_files=("${(@M)files:#Scripts/*}")
+
+# Continues after each failed check, so that 1 run reports every failure
+unsetopt err_exit
 
 integer exit_status=0
 
