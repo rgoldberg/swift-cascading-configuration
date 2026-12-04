@@ -78,7 +78,10 @@ custom_rules:
     message: 'Use `ConfigKey.Context` instead of `[String: ConfigContextValue]`'
   one_line_closure_shorthand_arguments:
     name: 1-Line Closure Shorthand Arguments
-    regex: \{ *[a-z][A-Za-z0-9_]*( *, *[a-z][A-Za-z0-9_]*)* in [^{}\n]*(\{[^{}\n]*\}[^{}\n]*)*\}
+    # Matches only the opening brace & the 1st argument, so that a closure holding a string is not exempt; exempts a
+    # closure whose 1st or 2nd argument is used in a nested closure, where `$0` would name the nested closure's argument
+    regex: '\{ *([a-z]\w*)(?=(?: *, *([a-z]\w*))?+(?: *, *[a-z]\w*)*
+      in [^{}\n]*(?:\{(?:(?!\b\1\b|\b\2\b)[^{}\n])*\}[^{}\n]*)*\})'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: Use shorthand argument names (e.g., `$0`) in a 1-line closure
   unjoined_prefix:
