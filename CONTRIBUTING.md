@@ -45,7 +45,8 @@ where `main` is the trunk.
 
 ## Releases
 
-- Release commits are tagged in the format of `1.2.3`
+- Release commits are tagged in the format of `1.2.3`, or, for a pre-release, of
+  `1.2.3-alpha.1`, `1.2.3-beta.1`, or `1.2.3-rc.1`
 - Releases (including release notes) are published on the [Releases
   page](https://github.com/ro-ss/swift-cascading-configuration/releases)
 
