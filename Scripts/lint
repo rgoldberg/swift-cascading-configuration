@@ -57,7 +57,7 @@ integer exit_status=0
 print_section '🕊​ SwiftFormat'
 # Lints with SwiftFormat, passing ${@} to it
 lint_swiftformat() {
-	swiftformat --lint --color always "${@}" |& filter_swiftformat_output\
+	swiftformat --lint --config .swiftformat --color always "${@}" |& filter_swiftformat_output\
 		'\(lint mode - no files will be changed\.\)'\
 		'0/[0-9]+ files require formatting\.'\
 		$'\e\\[31mSource input did not pass lint check\\.\e\\[0m'
@@ -74,7 +74,7 @@ if ((${#markdown_files})); then
 fi
 
 print_section '🦅 SwiftLint'
-swiftlint --strict --quiet --reporter relative-path -- "${swift_files[@]}"
+swiftlint --config .swiftlint.yml --strict --quiet --reporter relative-path -- "${swift_files[@]}"
 ((exit_status |= ${?}))
 
 if ! [[ -v 'received_flag[-A]' ]]; then
@@ -92,7 +92,8 @@ if ! [[ -v 'received_flag[-A]' ]]; then
 	then
 		# Passes absolute paths, because SwiftLint matches no relative path with a compiler invocation in the log, so it
 		# would analyze no file
-		swiftlint analyze --strict --quiet --reporter relative-path --compiler-log-path "${xcodebuild_log}"\
+		swiftlint analyze --config .swiftlint.yml --strict --quiet --reporter relative-path\
+			--compiler-log-path "${xcodebuild_log}"\
 			-- "${swift_files[@]:A}"
 		((exit_status |= ${?}))
 	else
@@ -228,6 +229,13 @@ readonly ignored_substitution_regex='^[[:space:]]*((declare|export|float|integer
 '([[:space:]]+-[[:alnum:]]+)*[[:space:]]+[^#]*=|for[[:space:]]+[[:alnum:]_]+[[:space:]]+in[[:space:]])[^#]*\$\(([^(]|$)'
 if git grep --untracked -nE "${ignored_substitution_regex}" -- Scripts .github/workflows; then
 	print_error 'Assign each command substitution to a variable before declaring it (e.g., readonly) or looping over it'
+	((exit_status |= 1))
+fi
+# Each SwiftFormat or SwiftLint run without --config, which, in a worktree under another checkout (e.g., in
+# .claude/worktrees), also reads that checkout's config
+readonly configless_run_regex='(^\s*|[;|&({]\s*)(swiftformat|swiftlint)\s(?!(.*\s)?--config\s)'
+if git grep --untracked -nP "${configless_run_regex}" -- Scripts .github/workflows; then
+	print_error 'Pass its config to each SwiftFormat or SwiftLint run via --config'
 	((exit_status |= 1))
 fi
 # Each quoted expansion in an arithmetic expression, which never needs quotes

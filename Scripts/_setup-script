@@ -129,6 +129,7 @@ filter_swiftformat_output() {
 	local -ar patterns=(
 		'Running SwiftFormat\.{3}'
 		'Reading (config|swift-version) file at .*'
+		'Ignoring config file at .*'
 		$'\e\\[32mSwiftFormat completed in [0-9]+(\\.[0-9]+)?s\\.\e\\[0m'
 		"${@}"
 	)

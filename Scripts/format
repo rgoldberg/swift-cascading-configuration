@@ -51,18 +51,19 @@ exit_if_modified() {
 print_section '🕊​ SwiftFormat'
 readonly -a swift_files=("${(@M)files:#*.swift}")
 if ((${#swift_files})); then
-	swiftformat --strict --color always "${swift_files[@]}" |& filter_swiftformat_output '0/[0-9]+ files formatted\.'
+	swiftformat --config .swiftformat --strict --color always "${swift_files[@]}" |&
+		filter_swiftformat_output '0/[0-9]+ files formatted\.'
 fi
 # Indent Swift code in Markdown by 2 spaces, because .editorconfig indents Markdown with spaces; keep each comment of an
 # example as written, because it explains the example, instead of documenting a declaration
 readonly -a markdown_files=("${(@M)files:#*.md}")
 if ((${#markdown_files})); then
-	swiftformat --strict --color always --indent 2 --disable docComments "${markdown_files[@]}" |&
+	swiftformat --config .swiftformat --strict --color always --indent 2 --disable docComments "${markdown_files[@]}" |&
 		filter_swiftformat_output '0/[0-9]+ files formatted\.'
 fi
 
 print_section '🦅 SwiftLint'
-swiftlint --fix --quiet --reporter relative-path -- "${swift_files[@]}"
+swiftlint --fix --config .swiftlint.yml --quiet --reporter relative-path -- "${swift_files[@]}"
 exit_if_modified
 
 if ! [[ -v 'received_flag[-L]' ]]; then
