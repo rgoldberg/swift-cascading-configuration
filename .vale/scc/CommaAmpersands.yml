@@ -2,8 +2,6 @@
 # .vale/scc/CommaAmpersands.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Omit the Oxford comma before '&'

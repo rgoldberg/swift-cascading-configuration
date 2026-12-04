@@ -2,8 +2,6 @@
 # .vale/scc/Curation.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Avoid '%s'; prefer 'select', 'handle', etc.

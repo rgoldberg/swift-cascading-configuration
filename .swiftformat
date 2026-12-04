@@ -2,8 +2,6 @@
 # .swiftformat
 # swift-cascading-configuration
 #
-# SwiftFormat 0.64.7
-#
 
 # Vendored files
 --exclude Sources/*/Vendored,Tests/*/Vendored

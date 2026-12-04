@@ -2,8 +2,6 @@
 # .vale/scc/UnjoinedPrefix.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Join the prefix 'non' to its word (e.g., 'nonempty')

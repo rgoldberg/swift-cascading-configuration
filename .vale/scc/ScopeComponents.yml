@@ -2,8 +2,6 @@
 # .vale/scc/ScopeComponents.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Call each component of a key's scope a 'scope component', not a scope

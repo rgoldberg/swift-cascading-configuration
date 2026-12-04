@@ -2,8 +2,6 @@
 # .vale/scc/Ampersands.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Prefer '&' to 'and' (except in 'and/or' & after a comma that ends a clause or a parenthetical)

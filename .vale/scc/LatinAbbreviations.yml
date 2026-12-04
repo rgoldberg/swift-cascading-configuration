@@ -2,8 +2,6 @@
 # .vale/scc/LatinAbbreviations.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Immediately follow '%s' with a punctuation mark (e.g., ',' or ':')

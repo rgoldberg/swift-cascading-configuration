@@ -2,8 +2,6 @@
 # .vale/scc/Numbers.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Write '%s' as digits

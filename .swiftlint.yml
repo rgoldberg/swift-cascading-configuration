@@ -2,8 +2,6 @@
 # .swiftlint.yml
 # swift-cascading-configuration
 #
-# SwiftLint 0.65.1
-#
 ---
 excluded:
 - Sources/*/Vendored

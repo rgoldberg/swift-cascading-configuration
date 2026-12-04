@@ -2,8 +2,6 @@
 # .vale/scc/ContextItems.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Call a name-value pair of a context a 'context item', not an entry

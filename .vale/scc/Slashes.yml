@@ -2,8 +2,6 @@
 # .vale/scc/Slashes.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Pad a '/' joining 2 words / terms with spaces on both sides (except in 'and/or')

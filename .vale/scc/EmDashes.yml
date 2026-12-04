@@ -2,8 +2,6 @@
 # .vale/scc/EmDashes.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Do not use em dashes

@@ -27,8 +27,9 @@ When bumping a minimum version, update every occurrence of it (e.g., in
 `README.md`'s badges). `.xcode-version` names the preferred Xcode (the latest
 stable one), not the minimum.
 
-Each tool version that a `Brewfile` comment or a config file header records
-(e.g., `# SwiftLint 0.65.1`) is the latest version known to work, from which to
+Record each tool version only in its `Brewfile` comment (e.g., `# 0.65.1`),
+never in a config file's header (e.g., that of `.swiftlint.yml`), which would
+only repeat it; the version is the latest one known to work, from which to
 review the tool's changes (e.g., when a new version breaks a check); update it
 only after checking a newer version.
 
@@ -164,9 +165,9 @@ Each item is a change that was rejected, with its reason.
   does not yet justify the complexity
 - A Dependabot `cooldown`, because a maintainer can wait to merge a Dependabot
   pull request instead
-- A check that each tool version that a `Brewfile` comment or a config file
-  header records matches the installed version, because each records only the
-  latest version known to work, which a newer version need not break
+- A check that each tool version that a `Brewfile` comment records matches the
+  installed version, because each records only the latest version known to work,
+  which a newer version need not break
 - A `timeout-minutes` for a workflow job, because a maintainer starts each rare
   run & can cancel it
 - Dependabot updates of Swift packages, because nightly CI tests the newest

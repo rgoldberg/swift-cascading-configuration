@@ -6,8 +6,6 @@
 # .markdownlint-cli2.yaml
 # swift-cascading-configuration
 #
-# markdownlint-cli2 0.24.2 / markdownlint 0.42.2
-#
 ---
 noBanner: true
 noProgress: true

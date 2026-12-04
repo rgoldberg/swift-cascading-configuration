@@ -263,6 +263,15 @@ if git grep --untracked -nP '\(\((?:[^)\x22]|\)(?!\)))*+\x22' -- Scripts .github
 fi
 
 print_section '🏷​ File Headers'
+brewfile_lines=("${(@f)"$(<Brewfile)"}")
+# shellcheck disable=SC2034
+readonly -a brewfile_lines
+# Each formula that Brewfile installs, e.g., swiftlint from brew "swiftlint" # 0.65.1
+# shellcheck disable=SC2034
+readonly -a brewfile_formulae=(${${${(M)brewfile_lines:#brew *}#brew \"}%%\"*})
+# Each header line that records the version of such a formula's tool (e.g., # SwiftLint 0.65.1)
+# shellcheck disable=SC2034
+readonly brewfile_version_pattern="(#i)\\# (${(j:|:)brewfile_formulae}) <->.<->*"
 # Each script & config file starts with a header that names the file, then the project, each on its own comment line
 # shellcheck disable=SC2206
 readonly -aU header_files=(
@@ -273,6 +282,12 @@ for file in "${header_files[@]}"; do
 	file_lines=("${(@f)"$(<"${file}")"}")
 	if [[ $'\n'"${(F)file_lines[1,8]}"$'\n' != *$'\n#\n# '"${file}"$'\n# swift-cascading-configuration\n'* ]]; then
 		print_error '%s does not start with a header that names the file & the project' "${file}"
+		((exit_status |= 1))
+	fi
+	# Each version of a tool that Brewfile installs, which only Brewfile records
+	header_lines=("${(@)${(@)file_lines[1,${file_lines[(i)^\#*]}-1]}[(r)\# swift-cascading-configuration,-1]}")
+	if ((${header_lines[(I)${~brewfile_version_pattern}]})); then
+		print_error '%s records the version of a tool that Brewfile installs, which only Brewfile records' "${file}"
 		((exit_status |= 1))
 	fi
 done

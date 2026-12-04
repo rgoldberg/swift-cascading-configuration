@@ -2,8 +2,6 @@
 # .vale/scc/Iff.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Write 'iff' instead of '%s'

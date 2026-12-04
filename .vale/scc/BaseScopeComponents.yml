@@ -2,8 +2,6 @@
 # .vale/scc/BaseScopeComponents.yml
 # swift-cascading-configuration
 #
-# Vale 3.29.0
-#
 ---
 extends: existence
 message: Write 'base scope component' instead of '%s'

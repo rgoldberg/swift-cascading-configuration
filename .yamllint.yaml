@@ -2,8 +2,6 @@
 # .yamllint.yaml
 # swift-cascading-configuration
 #
-# yamllint 1.38.0
-#
 ---
 extends: default
 locale: en_US.UTF-8
