@@ -113,6 +113,21 @@ struct CascadingProviderTests {
 
 	@available(Configuration 1.0, *)
 	@Test
+	func `get value encoded key names cascaded key without cascade context`() throws {
+		let result = try CascadingProvider(
+			providers: .init(
+				InMemoryProvider(values: [.init(["setting"], context: ["environment": "production"]): "general"]),
+			),
+		)
+		.value(forKey: .init(["a", "setting"], context: ["environment": "production"].cascadeFloor(0)), type: .string)
+		#expect(
+			result.encodedKey
+				== "providers[0]: InMemoryProvider[]: setting [environment=production] as setting [environment=production]",
+		)
+	}
+
+	@available(Configuration 1.0, *)
+	@Test
 	func `get value error halts cascading`() {
 		let recorder = KeyRecordingProvider()
 		#expect(throws: FailingProvider.TestError.self) {
