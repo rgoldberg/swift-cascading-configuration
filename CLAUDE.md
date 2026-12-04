@@ -103,7 +103,8 @@ an extension to a conventionally extensionless name (e.g., `LICENSE`,
 
 - **Quoting:** Quote strings only when necessary, preferring the most literal
   format that works; among functionally equivalent quote syntaxes, prefer the
-  visually lightest (e.g., single quotes over double quotes)
+  visually lightest (e.g., single quotes over double quotes), except use double
+  quotes in `Brewfile`, as `brew bundle dump` writes it
 - **Text:** Applies to all prose, wherever it appears (e.g., comments, strings,
   markup, commit messages & documentation):
   - **Commas:** Use Oxford commas for lists
