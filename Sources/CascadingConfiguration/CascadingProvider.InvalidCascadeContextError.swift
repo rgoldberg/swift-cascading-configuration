@@ -28,15 +28,19 @@ extension CascadingProvider.InvalidCascadeContextError: CustomStringConvertible 
 	/// Invalid cascade context: cascadingConfiguration.baseScope.0="git", cascadingConfiguration.cascadeFloor=-1
 	/// ```
 	public var description: String {
-		let items = context.sorted { $0.key < $1.key }
-			.map { key, value in
-				let valueDescription = if case let .string(string) = value {
-					String(reflecting: string)
-				} else {
-					value.description
+		"""
+		Invalid cascade context: \(
+			context.sorted { $0.key < $1.key }
+				.map { key, value in
+					let valueDescription = if case let .string(string) = value {
+						String(reflecting: string)
+					} else {
+						value.description
+					}
+					return "\(key)=\(valueDescription)"
 				}
-				return "\(key)=\(valueDescription)"
-			}
-		return "Invalid cascade context: \(items.joined(separator: ", "))"
+				.joined(separator: ", ")
+		)
+		"""
 	}
 }

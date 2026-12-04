@@ -31,10 +31,10 @@ struct InvalidCascadeContextErrorTests {
 		#expect(
 			error?.description
 				==
-				#"""
-				Invalid cascade context: cascadingConfiguration.baseScopeCascadeFloor="0", \#
+				"""
+				Invalid cascade context: cascadingConfiguration.baseScopeCascadeFloor="0", \
 				cascadingConfiguration.cascadeFloor=-1
-				"""#,
+				""",
 		)
 	}
 }
