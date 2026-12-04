@@ -32,6 +32,8 @@ disabled_rules:
 - prefixed_toplevel_constant
 - required_deinit
 - strict_fileprivate
+# Each TODO blocks only a release, which release-start.yaml checks
+- todo
 - type_body_length
 - variable_shadowing
 custom_rules:

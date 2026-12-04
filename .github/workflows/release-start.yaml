@@ -89,6 +89,14 @@ jobs:
           exit 1
         fi
 
+    - name: 🚧 Reject TODO comment
+      run: |
+        # Each TODO or FIXME comment, except each mention of one in the AI instructions
+        if git grep -nP '(//|/\*|#)\s*(TODO|FIXME)\b' -- ':!.claude' ':!AGENTS.md' ':!CLAUDE.md'; then
+          printf $'::error::Fix each TODO & FIXME comment before releasing\n' >&2
+          exit 1
+        fi
+
     - name: 🔖 Reject existing version tag
       env:
         VERSION: ${{inputs.version}}
