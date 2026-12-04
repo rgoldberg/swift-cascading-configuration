@@ -27,8 +27,8 @@ To report violations privately to moderators (instead of to GitHub Support),
 click the **…** (3-dot) menu on the relevant issue, PR, or comment, then select
 **Report content**.
 
-- If a reporting dialog appears, select **To repository admins**, then follow
-  the instructions
+- If a reporting dialog appears, select **Report to repository admins**, then
+  follow the instructions
 - If no reporting dialog appears, create a [security advisory](
     https://github.com/ro-ss/swift-cascading-configuration/security/advisories/new
   ) including attachments documenting, and/or links to, the alleged violations
