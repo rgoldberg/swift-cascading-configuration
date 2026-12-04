@@ -249,6 +249,12 @@ if git grep --untracked -nP "${configless_run_regex}" -- Scripts .github/workflo
 	print_error 'Pass its config to each SwiftFormat or SwiftLint run via --config'
 	((exit_status |= 1))
 fi
+# Each = comparison in [[ ]], which ShellCheck reports (SC2338) only in a script whose [[ ]] it parses (e.g., not in a
+# workflow's run)
+if git grep --untracked -nE '\[\[[[:space:]]([^]]|\][^]])*[^=!<>]=[[:space:]]' -- Scripts .github/workflows; then
+	print_error 'Compare strings in [[ ]] via ==, not ='
+	((exit_status |= 1))
+fi
 # Each quoted expansion in an arithmetic expression, which never needs quotes
 if git grep --untracked -nP '\(\((?:[^)\x22]|\)(?!\)))*+\x22' -- Scripts .github/workflows; then
 	# shellcheck disable=SC2016
