@@ -9,4 +9,5 @@ level: error
 ignorecase: true
 nonword: true
 tokens:
-- \bif (?:and|&) only if\b
+# Even across a line break
+- \bif\s+(?:/+\s*)?(?:and|&)\s+(?:/+\s*)?only\s+(?:/+\s*)?if\b

@@ -8,8 +8,9 @@ message: Call each component of a key's scope a 'scope component', not a scope
 level: error
 ignorecase: true
 tokens:
-- (?:fewer|innermost|leading|more|no|other)\sscopes
-- number\sof\sscopes
-- scopes\sthat\sare\sprepended
+# Even across a line break
+- (?:fewer|innermost|leading|more|no|other)\s+(?:/+\s*)?scopes
+- number\s+(?:/+\s*)?of\s+(?:/+\s*)?scopes
+- scopes\s+(?:/+\s*)?that\s+(?:/+\s*)?are\s+(?:/+\s*)?prepended
 # A single scope component (e.g., '1 more scope'), never a scope context, even across a line break
-- (?:as\sa|innermost|more|other)\sscope\b(?!\s+(?:/+\s*)?(?:component|context))
+- (?:as\s+(?:/+\s*)?a|innermost|more|other)\s+(?:/+\s*)?scope\b(?!\s+(?:/+\s*)?(?:component|context))

@@ -10,4 +10,4 @@ nonword: true
 raw:
 # A qualifier (e.g., '& only if') never belongs to the subordinate clause before it, so a comma must end that clause
 - (?<=\b(?:because|if|once|that|unless|when|where|which|while|who|whose)(?:\s+[^\s&,.:;()]+){3,})
-- \s&\sonly\s(?:after|before|down|if|once|up|when)\b
+- \s+(?:/+\s*)?&\s+(?:/+\s*)?only\s+(?:/+\s*)?(?:after|before|down|if|once|up|when)\b

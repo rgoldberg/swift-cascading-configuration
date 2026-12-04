@@ -8,5 +8,6 @@ message: Call a name-value pair of a context a 'context item', not an entry
 level: error
 ignorecase: true
 tokens:
-- context\sentr(?:y|ies)
-- entr(?:y|ies)\sof\s(?:a|the)\s(?:(?:key|cascade)\s)?context
+# Even across a line break
+- context\s+(?:/+\s*)?entr(?:y|ies)
+- entr(?:y|ies)\s+(?:/+\s*)?of\s+(?:/+\s*)?(?:a|the)\s+(?:/+\s*)?(?:(?:key|cascade)\s+(?:/+\s*)?)?context
