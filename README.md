@@ -152,7 +152,10 @@ Configuration (see [Traits](#traits)).
 Snapshots, fetching values, watching values & watching snapshots follow the same
 cascade as a synchronous lookup. When an upstream provider throws an error for a
 key tried by the cascade, `CascadingProvider` propagates it instead of the
-result of any later provider or key.
+result of any later provider or key. When the context of a key holds an invalid
+cascade context, `CascadingProvider` throws a
+`CascadingProvider.InvalidCascadeContextError` instead of querying any upstream
+provider.
 
 ## Installation
 
