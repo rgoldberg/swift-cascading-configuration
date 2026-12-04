@@ -28,10 +28,10 @@ When bumping a minimum version, update every occurrence of it (e.g., in
 stable one), not the minimum.
 
 Record each tool version only in its `Brewfile` comment (e.g., `# 0.65.1`),
-never in a config file's header (e.g., that of `.swiftlint.yml`), which would
-only repeat it; the version is the latest one known to work, from which to
-review the tool's changes (e.g., when a new version breaks a check); update it
-only after checking a newer version.
+never in a config file's header (e.g., that of `.swiftlint.yml`) if it does not
+serve a functional purpose like in a URL to a JSON schema; the version is the
+latest one known to work, from which to review the tool's changes (e.g., when a
+new version breaks a check); update it only after checking a newer version.
 
 Set each dependency's `from:` in `Package.swift` to its oldest version with
 which the package builds & passes all tests, as
