@@ -43,7 +43,8 @@ ensure_command_available\
 	yamllint\
 	zizmor
 
-readonly -a files=("${(@0)"$(project_files)"}")
+files=("${(@0)"$(project_files)"}")
+readonly -a files
 readonly -a swift_files=("${(@M)files:#*.swift}")
 readonly -a markdown_files=("${(@M)files:#*.md}")
 readonly -a script_files=("${(@M)files:#Scripts/*}")

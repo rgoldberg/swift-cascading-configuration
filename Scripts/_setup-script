@@ -116,8 +116,10 @@ ensure_command_available() {
 # Prints each existing regular file, except ignored files & vendored files (in a target's Vendored folder), separated by
 # NULs
 project_files() {
+	local -a files
+	# Assigns separately, because a declaration (e.g., local) would ignore the failure of git ls-files
 	# shellcheck disable=SC1036,SC2034,SC2206
-	local -ar files=(${^${(0)"$(git ls-files -z --cached --others --exclude-standard --deduplicate)"}}(N.))
+	files=(${^${(0)"$(git ls-files -z --cached --others --exclude-standard --deduplicate)"}}(N.))
 	print -rn -- "${(pj:\0:)${(@)files:#(Sources|Tests)/*/Vendored/*}}"
 }
 

@@ -466,7 +466,12 @@ check_line_lengths() {
 	done
 }
 
-for file in ${(0)"$(GIT_LITERAL_PATHSPECS=1 git grep --no-index -Ilz '' -- "${(@0)"$(project_files)"}")"}; do
+files=("${(@0)"$(project_files)"}")
+readonly -a files
+# shellcheck disable=SC2206
+text_files=(${(0)"$(GIT_LITERAL_PATHSPECS=1 git grep --no-index -Ilz '' -- "${files[@]}")"})
+readonly -a text_files
+for file in "${text_files[@]}"; do
 	source_lines=("${(@f)"$(<"${file}")"}")
 	result_lines=()
 	set_max_line_length "${file}"

@@ -29,8 +29,9 @@ fi
 
 ensure_command_available markdownlint-cli2 swiftformat swiftlint
 
+files=("${(@0)"$(project_files)"}")
 # shellcheck disable=SC2034
-readonly -a files=("${(@0)"$(project_files)"}")
+readonly -a files
 
 # Prints the hash of each file's contents
 hash_files() {
