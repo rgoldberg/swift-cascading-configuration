@@ -137,10 +137,10 @@ let config = ConfigReader(
 `passingCascadeContext()` marks each provider that wraps a `CascadingProvider`:
 
 ```swift
-let providers = [
+let providers: [any ConfigProvider] = [
   CommandLineArgumentsProvider(),
   CascadingProvider(providers: .init(env), .init(userFile)).prefixKeys(with: "tool").passingCascadeContext(),
-] as [any ConfigProvider]
+]
 let config = ConfigReader(providers: providers.map(\.ignoringCascadeContextUnlessCascading))
 ```
 

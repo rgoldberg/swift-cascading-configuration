@@ -18,8 +18,8 @@ public extension ConfigProvider {
 	/// otherwise ignore the cascade context:
 	///
 	/// ```swift
-	/// let providers =
-	///   [overridesProvider, cascadingProvider.prefixKeys(with: "tool").passingCascadeContext()] as [any ConfigProvider]
+	/// let providers: [any ConfigProvider] =
+	///   [overridesProvider, cascadingProvider.prefixKeys(with: "tool").passingCascadeContext()]
 	/// let config = ConfigReader(providers: providers.map(\.ignoringCascadeContextUnlessCascading))
 	/// ```
 	///
