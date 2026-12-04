@@ -15,11 +15,11 @@
 # ^(0|[1-9][[:digit:]]*)\.(0|[1-9][[:digit:]]*)\.(0|[1-9][[:digit:]]*)(-(alpha|beta|rc)\.(0|[1-9][[:digit:]]*))?$
 #
 # <title> must contain at least 1 & at most 64 characters, which cannot be control characters, and cannot begin or end
-# with a space
+# with a space.
 #
-# <ref>, if supplied, must be on the main branch; defaults to the tip of the GitHub main branch
+# <ref>, if supplied, must be on the main branch; defaults to the tip of the GitHub main branch.
 #
-# The latest CI run of <ref> on the main branch must have succeeded
+# The latest CI run of <ref> on the main branch must have succeeded.
 #
 
 . "${0:A:h}/_setup-script"
