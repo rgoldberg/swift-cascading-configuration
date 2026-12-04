@@ -140,7 +140,7 @@ let config = ConfigReader(
 let providers = [
   CommandLineArgumentsProvider(),
   CascadingProvider(providers: .init(env), .init(userFile)).prefixKeys(with: "tool").passingCascadeContext(),
-]
+] as [any ConfigProvider]
 let config = ConfigReader(providers: providers.map(\.ignoringCascadeContextUnlessCascading))
 ```
 
