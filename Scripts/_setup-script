@@ -50,7 +50,7 @@ trap 'if [[ -o err_exit ]] && ((! ZSH_SUBSHELL)); then end_gha_group; fi' ZERR
 # Prints the message formed by formatting ${@} like printf (e.g., print_error 'Invalid version: %s' "${version}") to
 # stderr, as an error annotation in a GHA workflow (after ending its log group, so that the error is never hidden in a
 # collapsed group), or else prefixed with Error:, then returns 1, so that a script with err_exit exits 1, unless the
-# call handles the failure (e.g., print_error … || exit 2)
+# call handles the failure (e.g., print_error … || exit_status=1)
 print_error() {
 	local message
 	# shellcheck disable=SC2059

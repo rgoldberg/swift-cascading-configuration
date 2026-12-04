@@ -42,20 +42,20 @@ if [[ ! "${version}" =~ "^${number}\.${number}\.${number}(-(alpha|beta|rc)\.${nu
 fi
 
 if [[ -z "${title}" ]]; then
-	print_error 'Title is empty' || exit 1
+	print_error 'Title is empty'
 fi
 
 if ((${#title} > 64)); then
-	print_error 'Title contains more than 64 characters: %s' "${(q+)title}" || exit 2
+	print_error 'Title contains more than 64 characters: %s' "${(q+)title}"
 fi
 
 if [[ "${title}" =~ [[:cntrl:]] ]]; then
-	print_error 'Title contains control characters: %s' "${(q+)title}" || exit 3
+	print_error 'Title contains control characters: %s' "${(q+)title}"
 fi
 
 # shellcheck disable=SC1009,SC1027,SC1036,SC1072,SC1073
 if [[ "${title}" == (' '*|*' ') ]]; then
-	print_error 'Title begins or ends with a space: %s' "${(q+)title}" || exit 4
+	print_error 'Title begins or ends with a space: %s' "${(q+)title}"
 fi
 
 read -r gh_repo_url default_branch < <(
@@ -70,7 +70,7 @@ readonly ref="${3:-"${default_branch_sha}"}"
 commit_sha="$(git rev-parse --verify "${ref}^{commit}")"
 readonly commit_sha
 if ! git merge-base --is-ancestor "${commit_sha}" "${default_branch_sha}"; then
-	print_error '%s is not on the %s branch of %s' "${ref}" "${default_branch}" "${gh_repo_url}" || exit 5
+	print_error '%s is not on the %s branch of %s' "${ref}" "${default_branch}" "${gh_repo_url}"
 fi
 
 gh workflow run release-start.yaml -f version="${version}" -f title="${title}" -f ref="${commit_sha}"

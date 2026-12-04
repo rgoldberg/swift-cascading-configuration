@@ -52,19 +52,19 @@ jobs:
       run: |
         if [[ -z "${TITLE}" ]]; then
           printf $'::error::Title is empty\n' >&2
-          exit 2
+          exit 1
         fi
         if ((${#TITLE} > 64)); then
           printf $'::error::Title contains more than 64 characters: %s\n' "${(q+)TITLE}" >&2
-          exit 3
+          exit 1
         fi
         if [[ "${TITLE}" =~ [[:cntrl:]] ]]; then
           printf $'::error::Title contains control characters: %s\n' "${(q+)TITLE}" >&2
-          exit 4
+          exit 1
         fi
         if [[ "${TITLE}" == (' '*|*' ') ]]; then
           printf $'::error::Title begins or ends with a space: %s\n' "${(q+)TITLE}" >&2
-          exit 5
+          exit 1
         fi
 
     - name: 🛒 Checkout repo
@@ -86,7 +86,7 @@ jobs:
       run: |
         if ! git merge-base --is-ancestor HEAD "origin/${DEFAULT_BRANCH}"; then
           printf $'::error::%s is not on the %s branch\n' "${REF}" "${DEFAULT_BRANCH}" >&2
-          exit 6
+          exit 1
         fi
 
     - name: 🔖 Reject existing version tag
@@ -95,7 +95,7 @@ jobs:
       run: |
         if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
           printf $'::error::Tag %s already exists\n' "${VERSION}" >&2
-          exit 7
+          exit 1
         fi
 
     - name: 🔎 Resolve release commit SHA
@@ -126,7 +126,7 @@ jobs:
         readonly conclusion
         if [[ "${conclusion}" != success ]]; then
           printf $'::error::CI did not succeed for %s\n' "${COMMIT_SHA}" >&2
-          exit 8
+          exit 1
         fi
 
   release-start:
@@ -144,7 +144,7 @@ jobs:
       run: |
         if [[ "$(gh release list -L 1000 --json tagName -q 'any(.[]; .tagName == env.VERSION)')" == true ]]; then
           printf $'::error::Release %s already exists\n' "${VERSION}" >&2
-          exit 9
+          exit 1
         fi
 
     - name: 📝 Create draft release
