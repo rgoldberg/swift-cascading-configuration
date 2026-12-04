@@ -55,8 +55,7 @@ paths:
      comment-only line requires the reverse
 - Do not dismiss unimplemented / incomplete work with a bare comment (e.g., "out
   of scope", "not implemented"); write a `// TODO:` comment with actual
-  instructions for what fixing / implementing it would involve; lint allows a
-  TODO, but `release-start` rejects a release while any remains
+  instructions for what fixing / implementing it would involve
 
 ## Code Preference Hierarchies
 

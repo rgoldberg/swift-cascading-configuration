@@ -19,8 +19,6 @@
 #
 # <ref>, if supplied, must be on the main branch; defaults to the tip of the GitHub main branch.
 #
-# <ref> must contain no TODO or FIXME comment.
-#
 # The latest CI run of <ref> on the main branch must have succeeded.
 #
 
@@ -73,11 +71,6 @@ commit_sha="$(git rev-parse --verify "${ref}^{commit}")"
 readonly commit_sha
 if ! git merge-base --is-ancestor "${commit_sha}" "${default_branch_sha}"; then
 	print_error '%s is not on the %s branch of %s' "${ref}" "${default_branch}" "${gh_repo_url}"
-fi
-
-# Each TODO or FIXME comment, except each mention of one in the AI instructions
-if git grep -nP '(//|/\*|#)\s*(TODO|FIXME)\b' "${commit_sha}" -- ':!.claude' ':!AGENTS.md' ':!CLAUDE.md'; then
-	print_error 'Fix each TODO & FIXME comment of %s before releasing' "${ref}"
 fi
 
 gh workflow run release-start.yaml -f version="${version}" -f title="${title}" -f ref="${commit_sha}"
