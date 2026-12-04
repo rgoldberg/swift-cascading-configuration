@@ -6,7 +6,7 @@
 #
 ---
 extends: existence
-message: Prefer '&' to 'and' (except in 'and/or' & after a comma that separates clauses or ends a subordinate clause)
+message: Prefer '&' to 'and' (except in 'and/or' & after a comma that ends a clause or a parenthetical)
 level: error
 nonword: true
 raw:
