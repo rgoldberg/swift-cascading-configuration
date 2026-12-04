@@ -2,7 +2,7 @@
 # .vale/scc/CascadeFloors.yml
 # swift-cascading-configuration
 #
-# Vale 3.28.1
+# Vale 3.29.0
 #
 ---
 extends: existence
