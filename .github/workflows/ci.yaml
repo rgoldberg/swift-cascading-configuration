@@ -239,10 +239,12 @@ jobs:
         docker run -v "${env:GITHUB_WORKSPACE}:C:\source" -w C:\source $env:IMAGE swift test
 
   build-apple-platform:
-    name: Build (${{matrix.platform}})
+    name: Build (${{matrix.platform}}, ${{matrix.runner}})
     strategy:
       matrix:
-        runner: [xcode-27]
+        # Builds with Xcode 27 & with the latest stable Xcode 26, the oldest Xcode that README.md says builds the
+        # library
+        runner: [macos-26, xcode-27]
         # macOS is built & tested above; a simulator would run tests the same way as macOS does, so only building for
         # each generic device catches each platform's own problems (e.g., an unavailable API, or 32-bit Int on watchOS)
         platform: [iOS, tvOS, watchOS, visionOS]
