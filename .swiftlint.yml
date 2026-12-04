@@ -87,6 +87,13 @@ custom_rules:
     # Matches every kind, because Vale does not read code (e.g., a raw identifier test name)
     regex: \b[Nn]on (?=[a-z])
     message: Join the prefix `non` to its word (e.g., `nonempty`)
+  string_contraction:
+    name: String Contraction
+    # Matches each contraction that scc.Contractions matches in a comment or a raw identifier, which Vale reads, but not
+    # in a string
+    regex: (?i)\b(?:\w+n['’]t|\w+['’](?:re|ve|ll|m|d)|(?:it|that|there|here|what|where|who|how|let)['’]s)\b
+    match_kinds: [string]
+    message: Expand the contraction
 deployment_target:
   macOS_deployment_target: 15
   macOSApplicationExtension_deployment_target: 15
