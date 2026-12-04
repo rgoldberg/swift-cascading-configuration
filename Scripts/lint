@@ -79,12 +79,13 @@ swiftlint --config .swiftlint.yml --strict --quiet --reporter relative-path -- "
 
 if ! [[ -v 'received_flag[-A]' ]]; then
 	print_section '🔬 SwiftLint Analyze'
-	# Builds the library & tests into a new folder, so that the log holds the compiler invocation of each file
-	derived_data_folder="$(mktemp -d)"
-	readonly derived_data_folder
+	# Builds the library & tests from scratch (into a folder that each run reuses, instead of a new folder that each run
+	# would have to delete), so that the log holds the compiler invocation of each file
+	readonly derived_data_folder=.build/swiftlint-analyze
 	readonly xcodebuild_log="${derived_data_folder}/xcodebuild.log"
+	mkdir -p "${derived_data_folder}"
 	# shellcheck disable=SC2154
-	if xcodebuild build-for-testing\
+	if xcodebuild clean build-for-testing\
 		-scheme swift-cascading-configuration\
 		-destination "platform=macOS,arch=${CPUTYPE},variant=macos"\
 		-derivedDataPath "${derived_data_folder}"\
@@ -101,7 +102,6 @@ if ! [[ -v 'received_flag[-A]' ]]; then
 		print_error 'xcodebuild failed'
 		((exit_status |= 1))
 	fi
-	trash "${derived_data_folder}"
 fi
 
 if ! [[ -v 'received_flag[-L]' ]]; then
