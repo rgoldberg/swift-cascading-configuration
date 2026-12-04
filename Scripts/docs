@@ -48,10 +48,11 @@ fi
 # Fails on each anchor that a page repeats (e.g., for a discussion section & a topic group with the same heading),
 # because a link to the anchor reaches only its 1st occurrence
 # shellcheck disable=SC2206
-readonly -a duplicate_anchors=(${(f)"$(
+duplicate_anchors=(${(f)"$(
 	jq -r '[.. | objects | .anchor | strings] | group_by(.)[] | select(length > 1)[0] | "\(input_filename)\t\(.)"'\
 		".build/${module}.doccarchive/data/documentation/"**/*.json
 )"})
+readonly -a duplicate_anchors
 typeset -i exit_status=0
 for duplicate_anchor in "${duplicate_anchors[@]}"; do
 	print_error '%s repeats anchor %s' "${duplicate_anchor%%$'\t'*}" "${duplicate_anchor#*$'\t'}" || exit_status=1
