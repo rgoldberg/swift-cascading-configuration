@@ -132,7 +132,9 @@ These also govern Markdown inside DocC (`///`) comments.
 - **Style:** GitHub-Flavored Markdown (GFM), ATX headings, backtick-fenced code
   blocks with language identifier, underscore emphasis, asterisk strong & hyphen
   bullets
-- **HTML:** Use only GFM-supported HTML that has no native GFM equivalent
+- **HTML:** Use only GFM-supported HTML that has no native GFM equivalent,
+  adding each newly used element to the `allowed_elements` of `no-inline-html`
+  in `.markdownlint-cli2.yaml`, which rejects each element that it does not list
 - **Cross-references:** Link a referenced file from relevant inline text, never
   from the file's name (a word naming a general concept, e.g., `README`, is not
   a file name, even if a file is named after it); reference a section only via a
