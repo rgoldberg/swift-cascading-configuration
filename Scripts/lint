@@ -148,6 +148,30 @@ if ! [[ -v 'received_flag[-V]' ]]; then
 			print -rl -- "${(@)${(@f)vale_output}/#stdin.comments:/${file}:}"
 		fi
 	done
+	# Lints the raw identifier that each line of a Swift file declares (e.g., the test name of func `cascade floor`()),
+	# which Vale skips as code, as Markdown, blanking each other line, so that each line number stays right
+	# shellcheck disable=SC2016
+	readonly raw_identifier_regex='^[^/]*(^|[[:space:]])(actor|case|class|enum|func|let|protocol|struct|typealias|var)'\
+'[[:space:]]+`([^`]+)`'
+	for file in "${swift_files[@]}"; do
+		file_lines=("${(@f)"$(<"${file}")"}")
+		raw_identifier_lines=()
+		# shellcheck disable=SC2034
+		for line in "${file_lines[@]}"; do
+			if [[ "${line}" =~ ${raw_identifier_regex} ]]; then
+				raw_identifier_lines+=("${match[3]}")
+			else
+				raw_identifier_lines+=('')
+			fi
+		done
+		if [[ -n "${(j::)raw_identifier_lines}" ]]; then
+			vale_output="$(print -rl -- "${raw_identifier_lines[@]}" | vale --output=line --ext=.comments)"
+			((exit_status |= ${?}))
+			if [[ -n "${vale_output}" ]]; then
+				print -rl -- "${(@)${(@f)vale_output}/#stdin.comments:/${file}:}"
+			fi
+		fi
+	done
 fi
 
 print_section '📝 YAML'
