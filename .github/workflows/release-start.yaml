@@ -62,7 +62,7 @@ jobs:
           printf $'::error::Title contains control characters: %s\n' "${(q+)TITLE}" >&2
           exit 4
         fi
-        if [[ "${TITLE}" = (' '*|*' ') ]]; then
+        if [[ "${TITLE}" == (' '*|*' ') ]]; then
           printf $'::error::Title begins or ends with a space: %s\n' "${(q+)TITLE}" >&2
           exit 5
         fi
@@ -142,7 +142,7 @@ jobs:
         GH_TOKEN: ${{github.token}}
         VERSION: ${{inputs.version}}
       run: |
-        if [[ "$(gh release list -L 1000 --json tagName -q 'any(.[]; .tagName == env.VERSION)')" = true ]]; then
+        if [[ "$(gh release list -L 1000 --json tagName -q 'any(.[]; .tagName == env.VERSION)')" == true ]]; then
           printf $'::error::Release %s already exists\n' "${VERSION}" >&2
           exit 9
         fi
