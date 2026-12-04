@@ -279,6 +279,11 @@ if git grep --untracked -nE '\[\[[[:space:]]([^]]|\][^]])*[^=!<>]=[[:space:]]' -
 	print_error 'Compare strings in [[ ]] via ==, not ='
 	((exit_status |= 1))
 fi
+# Each exit with a status other than 0 or 1, which no caller tells apart from 1
+if git grep --untracked -nP '\bexit\s+(?:[2-9]|[1-9]\d+)\b' -- Scripts .github/workflows; then
+	print_error 'Exit 1 on each error, not another status'
+	((exit_status |= 1))
+fi
 # Each quoted expansion in an arithmetic expression, which never needs quotes
 if git grep --untracked -nP '\(\((?:[^)\x22]|\)(?!\)))*+\x22' -- Scripts .github/workflows; then
 	# shellcheck disable=SC2016

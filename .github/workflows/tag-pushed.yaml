@@ -47,7 +47,7 @@ jobs:
           "$(git tag -l --format='%(contents:signature)' "${GITHUB_REF_NAME}")" != '-----BEGIN SSH SIGNATURE-----'*
         ]]; then
           printf $'::error::Tag %s does not have an SSH signature; delete the tag\n' "${GITHUB_REF_NAME}" >&2
-          exit 2
+          exit 1
         fi
         # Trusts only the signers that the default branch lists now, not those that the tagged commit lists, so that a
         # revoked key cannot sign a tag of an older commit
@@ -55,12 +55,12 @@ jobs:
         git config gpg.ssh.allowedSignersFile "${RUNNER_TEMP}/allowed_signers"
         if ! git verify-tag "${GITHUB_REF_NAME}"; then
           printf $'::error::Tag %s SSH signature is not trusted; delete the tag\n' "${GITHUB_REF_NAME}" >&2
-          exit 3
+          exit 1
         fi
         # The signature attests only to the tag object, whose own name must be that of the pushed tag
         if [[ "$(git tag -l --format='%(tag)' "${GITHUB_REF_NAME}")" != "${GITHUB_REF_NAME}" ]]; then
           printf $'::error::Tag %s holds the tag object of another tag; delete the tag\n' "${GITHUB_REF_NAME}" >&2
-          exit 4
+          exit 1
         fi
 
     - name: 🌿 Verify version tag is on default branch
@@ -74,7 +74,7 @@ jobs:
             "${GITHUB_REF_NAME}"\
             "${DEFAULT_BRANCH}"\
             >&2
-          exit 5
+          exit 1
         fi
 
     - name: ⚖️ Verify draft release target & title match tag
@@ -91,7 +91,7 @@ jobs:
           printf $'::error::Failed to find draft release for tag %s; create its draft release, then rerun this job\n'\
             "${GITHUB_REF_NAME}"\
             >&2
-          exit 6
+          exit 1
         fi
         tag_commit="$(git rev-parse "${GITHUB_REF_NAME}^{commit}")"
         readonly tag_commit
@@ -101,7 +101,7 @@ jobs:
             "${draft_target}"\
             "${tag_commit}"\
             >&2
-          exit 7
+          exit 1
         fi
         tag_title="${GITHUB_REF_NAME}: $(git tag -l --format='%(contents:subject)' "${GITHUB_REF_NAME}")"
         readonly tag_title
@@ -111,7 +111,7 @@ jobs:
             "${draft_title}"\
             "${tag_title}"\
             >&2
-          exit 8
+          exit 1
         fi
 
     - name: 📢 Publish release
