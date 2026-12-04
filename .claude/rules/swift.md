@@ -237,4 +237,5 @@ can change the concrete type without breaking callers.
   and, for a nested type's file, drop its parent types (e.g., `Foo.Bar.swift` →
   `BarTests.swift`), because `file_name` requires each file to declare a type
   matching its name
-- Use force unwrapping in tests where appropriate
+- Unwrap an optional in a test via `try #require(…)`, never `!`, so that a `nil`
+  fails only that test, instead of crashing the whole test run
