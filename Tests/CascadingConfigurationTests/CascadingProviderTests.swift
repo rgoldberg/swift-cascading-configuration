@@ -304,6 +304,29 @@ struct CascadingProviderTests {
 
 	@available(Configuration 1.0, *)
 	@Test(.timeLimit(.minutes(1)))
+	func `watch value cascades once more specific value is removed`() async throws {
+		let upstream = MutableInMemoryProvider(initialValues: ["a.setting": "specific", "setting": "general"])
+		try await withThrowingTaskGroup(of: Void.self) { group in
+			let future1 = TestFuture<ConfigContent?>(name: "future1")
+			let future2 = TestFuture<ConfigContent?>(name: "future2")
+			group.addTask {
+				try await CascadingProvider(providers: .init(upstream))
+					.watchValue(forKey: ["a", "setting"], type: .string) { updates in
+						var iterator = updates.makeAsyncIterator()
+						try await future1.fulfill(iterator.next()?.get().value?.content)
+						try await future2.fulfill(iterator.next()?.get().value?.content)
+					}
+			}
+			await #expect(future1.value == "specific")
+
+			upstream.setValue(nil, forKey: "a.setting")
+			await #expect(future2.value == "general")
+			try await group.waitForAll()
+		}
+	}
+
+	@available(Configuration 1.0, *)
+	@Test(.timeLimit(.minutes(1)))
 	func `watch value key specificity over provider order`() async throws {
 		let first = MutableInMemoryProvider(name: "1st", initialValues: ["setting": "1st general"])
 		let second = MutableInMemoryProvider(name: "2nd", initialValues: [:])
