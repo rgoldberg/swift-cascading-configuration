@@ -52,6 +52,18 @@ custom_rules:
     regex: '///[ \t](?![-\s])[^\n]*\n[ \t]*///[ \t]+- [A-Z][A-Za-z]*(?: [^\s:]+)?:'
     match_kinds: [doccomment, doccomment.field, comment.url]
     message: Precede the 1st callout (e.g., `- Parameters:`) of a DocC (`///`) comment with a blank `///` line
+  doc_comment_markdown_style:
+    name: DocC Markdown Style
+    # Matches each bullet that is not a hyphen, each strong text that uses underscores & each emphasis that uses
+    # asterisks, as markdownlint checks in a Markdown file, except after a code span
+    regex: |-
+      (?x)///(?:
+        \h*[*+]\h
+        |[^\n`]*(?<![\w_])__[^\s_]
+        |[^\n`]*(?<![\w*])\*[^\s*][^*\n]*(?<!\s)\*(?![\w*])
+      )
+    match_kinds: [doccomment, doccomment.field]
+    message: Use hyphen bullets, underscore emphasis & asterisk strong in a DocC (`///`) comment
   unlinked_swift_configuration_symbol:
     name: Unlinked Swift Configuration Symbol
     # Matches each type that `CascadingConfiguration.md` lists & each requirement of `ConfigProvider`
