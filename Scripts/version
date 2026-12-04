@@ -16,7 +16,7 @@ if ((${#})); then
 fi
 
 branch="${"$(git rev-parse --abbrev-ref HEAD)":/main}"
-if [[ "${branch}" = HEAD ]]; then
+if [[ "${branch}" == HEAD ]]; then
 	if ! git show-ref --verify --quiet refs/heads/main || git merge-base --is-ancestor HEAD main; then
 		branch=
 	else

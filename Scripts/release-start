@@ -54,7 +54,7 @@ if [[ "${title}" =~ [[:cntrl:]] ]]; then
 fi
 
 # shellcheck disable=SC1009,SC1027,SC1036,SC1072,SC1073
-if [[ "${title}" = (' '*|*' ') ]]; then
+if [[ "${title}" == (' '*|*' ') ]]; then
 	print_error 'Title begins or ends with a space: %s' "${(q+)title}" || exit 4
 fi
 
