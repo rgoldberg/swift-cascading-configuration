@@ -86,6 +86,11 @@ custom_rules:
     name: Unaliased Key Context
     regex: '(?<!typealias Context = )\[String: ConfigContextValue\]'
     message: 'Use `ConfigKey.Context` instead of `[String: ConfigContextValue]`'
+  key_context_name:
+    name: Key Context Name
+    regex: \b(?![A-Za-z0-9_]*[Cc]ontext\b)[a-z][A-Za-z0-9_]*\s*:\s*(?:ConfigKey\.)?Context\b
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: Name a `ConfigKey.Context` value `context` or `…Context`
   one_line_closure_shorthand_arguments:
     name: 1-Line Closure Shorthand Arguments
     # Matches only the opening brace & the 1st argument, so that a closure holding a string is not exempt; exempts a
