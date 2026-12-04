@@ -18,3 +18,25 @@ public extension CascadingProvider {
 		public let context: ConfigKey.Context
 	}
 }
+
+@available(Configuration 1.0, *)
+extension CascadingProvider.InvalidCascadeContextError: CustomStringConvertible {
+	/// A message that names each invalid context item & its value (quoted iff it
+	/// is a string), sorted by name, e.g.:
+	///
+	/// ```text
+	/// Invalid cascade context: cascadingConfiguration.baseScope.0="git", cascadingConfiguration.cascadeFloor=-1
+	/// ```
+	public var description: String {
+		let items = context.sorted { $0.key < $1.key }
+			.map { key, value in
+				let valueDescription = if case let .string(string) = value {
+					String(reflecting: string)
+				} else {
+					value.description
+				}
+				return "\(key)=\(valueDescription)"
+			}
+		return "Invalid cascade context: \(items.joined(separator: ", "))"
+	}
+}
