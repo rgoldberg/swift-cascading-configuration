@@ -11,7 +11,7 @@ level: error
 nonword: true
 raw:
 # Each 'and' of 'if and only if', which scc.Iff reports, is skipped
-- (?<!,\s)(?<=[\s(])and\b(?![/-]|\sonly\sif\b)
+- (?<!,\s)(?<=[\s(])and\b(?![/-]|(?<=\b[Ii]f\sand)\sonly\sif\b)
 # A qualifier that follows a comma (e.g., ', and only if') never starts a distinct clause, so it takes 'and' only after
 # a subordinate clause that the comma ends (e.g., 'whose base scope is not empty, and only if'), as scc.ClauseAmpersands
 # checks
