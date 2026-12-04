@@ -5,7 +5,7 @@
 
 brew "actionlint"           # 1.7.12
 brew "editorconfig-checker" # 4.0.2
-brew "gh"                   # 2.105.0
+brew "gh"                   # 2.106.1
 brew "git"                  # 2.56.1
 brew "markdownlint-cli2"    # 0.24.2
 brew "shellcheck"           # 0.12.0
