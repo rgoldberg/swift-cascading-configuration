@@ -20,7 +20,10 @@ public extension ConfigProvider {
 	/// affects only cascades:
 	///
 	/// ```swift
-	/// let providers = [overridesProvider, CascadingProvider(providers: .init(envProvider), .init(fileProvider))]
+	/// let providers = [
+	///   overridesProvider,
+	///   CascadingProvider(providers: .init(envProvider), .init(fileProvider)),
+	/// ] as [any ConfigProvider]
 	/// let config = ConfigReader(providers: providers.map(\.ignoringCascadeContextUnlessCascading))
 	///
 	/// // The overrides provider looks up "a.setting" with an empty context
