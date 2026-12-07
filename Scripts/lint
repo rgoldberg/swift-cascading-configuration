@@ -55,21 +55,20 @@ unsetopt err_exit
 integer exit_status=0
 
 print_section '🕊​ SwiftFormat'
-# Lints with SwiftFormat, passing ${@} to it
-lint_swiftformat() {
-	swiftformat --lint --config .swiftformat --color always "${@}" |& filter_swiftformat_output\
+swiftformat_lint() {
+	swiftformat_standard --lint "${@}" |& filter_swiftformat_output\
 		'\(lint mode - no files will be changed\.\)'\
 		'0/[0-9]+ files require formatting\.'\
 		$'\e\\[31mSource input did not pass lint check\\.\e\\[0m'
 }
 if ((${#swift_files})); then
-	lint_swiftformat "${swift_files[@]}"
+	swiftformat_lint -- "${swift_files[@]}"
 	((exit_status |= ${?}))
 fi
 # Indent Swift code in Markdown by 2 spaces, because .editorconfig indents Markdown with spaces; keep each comment of an
 # example as written, because it explains the example, instead of documenting a declaration
 if ((${#markdown_files})); then
-	lint_swiftformat --indent 2 --disable docComments "${markdown_files[@]}"
+	swiftformat_lint --indent 2 --disable docComments -- "${markdown_files[@]}"
 	((exit_status |= ${?}))
 fi
 

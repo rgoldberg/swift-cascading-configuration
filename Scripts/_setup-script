@@ -123,6 +123,10 @@ project_files() {
 	print -rn -- "${(pj:\0:)${(@)files:#(Sources|Tests)/*/Vendored/*}}"
 }
 
+swiftformat_standard() {
+	swiftformat --config .swiftformat --relative-paths --color always "${@}"
+}
+
 # Removes SwiftFormat's progress & summary lines from stdin, plus each line fully matching an extended regex in ${@}
 filter_swiftformat_output() {
 	# shellcheck disable=SC2034
