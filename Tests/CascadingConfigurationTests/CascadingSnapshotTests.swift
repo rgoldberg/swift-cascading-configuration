@@ -14,7 +14,7 @@ struct CascadingSnapshotTests {
 	@Test
 	func `snapshot cascades`() throws {
 		let provider = CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: ["setting": "1st general"])),
 			.init(InMemoryProvider(name: "2nd", values: ["a.setting": "2nd specific"])),
 		)

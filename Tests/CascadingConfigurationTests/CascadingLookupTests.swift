@@ -58,7 +58,7 @@ struct CascadingLookupTests {
 	func `lookups interleave upstreams by step`() throws {
 		let recorder = KeyRecordingProvider()
 		_ = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(recorder, baseScope: ["tool"], baseScopeCascadeFloor: 0),
 			.init(recorder, baseScope: ["org", "tool"], baseScopeCascadeFloor: 0),
 		)
@@ -196,7 +196,7 @@ struct CascadingLookupTests {
 	func `cascading value stops at 1st value`() throws {
 		let recorder = KeyRecordingProvider()
 		let result = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(values: ["a.setting": "specific"])),
 			.init(recorder),
 			.init(FailingProvider(failingKey: ["setting"])),
@@ -213,7 +213,7 @@ struct CascadingLookupTests {
 		let recorder = KeyRecordingProvider()
 		#expect(throws: (any Error).self) {
 			try CascadingProvider(
-				providers:
+				providers: // swiftformat:disable:next wrap
 				.init(InMemoryProvider(values: ["a.setting": 1, "setting": "general"])),
 				.init(recorder),
 			)
@@ -247,7 +247,7 @@ struct CascadingLookupTests {
 	@Test
 	func `upstream cascade floor limits only its upstream`() throws {
 		let provider = CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "floored", values: ["setting": "floored"]), cascadeFloor: 1),
 			.init(InMemoryProvider(name: "full", values: ["setting": "full"])),
 		)

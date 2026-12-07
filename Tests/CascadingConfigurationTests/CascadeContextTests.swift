@@ -82,7 +82,7 @@ struct CascadeContextTests {
 
 	@available(Configuration 1.0, *)
 	@Test(
-		arguments:
+		arguments: // swiftformat:disable:next wrap
 		["cascadingConfiguration.cascadeFloor", "cascadingConfiguration.baseScopeCascadeFloor"],
 		[ConfigContextValue("0"), -1],
 	)

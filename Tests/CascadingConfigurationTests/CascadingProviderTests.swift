@@ -21,7 +21,7 @@ struct CascadingProviderTests {
 	@Test
 	func `get value prefers most specific key`() throws {
 		let result = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(values: ["a.b.setting": "specific", "a.setting": "middle", "setting": "general"])),
 		)
 		.value(forKey: ["a", "b", "setting"], type: .string)
@@ -59,7 +59,7 @@ struct CascadingProviderTests {
 	@Test
 	func `get value key specificity over provider order`() throws {
 		let result = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: ["setting": "1st general"])),
 			.init(InMemoryProvider(name: "2nd", values: ["a.setting": "2nd specific"])),
 		)
@@ -71,7 +71,7 @@ struct CascadingProviderTests {
 	@Test
 	func `get value provider order within key`() throws {
 		let result = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: ["setting": "1st"])),
 			.init(InMemoryProvider(name: "2nd", values: ["setting": "2nd"])),
 		)
@@ -83,7 +83,7 @@ struct CascadingProviderTests {
 	@Test
 	func `get value encoded key names upstream provider of same type & cascaded key`() throws {
 		let result = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: [:])),
 			.init(InMemoryProvider(name: "2nd", values: ["tool.a.setting": "2nd"]), baseScope: ["tool"]),
 		)
@@ -95,7 +95,7 @@ struct CascadingProviderTests {
 	@Test
 	func `get value encoded key names each level of wrapped cascading providers`() throws {
 		let result = try CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: [:])),
 			.init(
 				CascadingProvider(providers: .init(InMemoryProvider(name: "inner", values: ["setting": "inner"])))
@@ -117,7 +117,7 @@ struct CascadingProviderTests {
 		let recorder = KeyRecordingProvider()
 		#expect(throws: FailingProvider.TestError.self) {
 			try CascadingProvider(
-				providers:
+				providers: // swiftformat:disable:next wrap
 				.init(FailingProvider(failingKey: ["a", "setting"])),
 				.init(recorder),
 				.init(InMemoryProvider(values: ["setting": "unreachable"])),
@@ -133,7 +133,7 @@ struct CascadingProviderTests {
 		let recorder = KeyRecordingProvider()
 		await #expect(throws: FailingProvider.TestError.self) {
 			try await CascadingProvider(
-				providers:
+				providers: // swiftformat:disable:next wrap
 				.init(FailingProvider(failingKey: ["a", "setting"])),
 				.init(recorder),
 				.init(InMemoryProvider(values: ["setting": "unreachable"])),
@@ -147,7 +147,7 @@ struct CascadingProviderTests {
 	@Test(.timeLimit(.minutes(1)))
 	func `watch value error halts cascading`() async throws {
 		try await CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(FailingProvider(failingKey: ["a", "setting"])),
 			.init(InMemoryProvider(values: ["setting": "unreachable"])),
 		)
@@ -161,7 +161,7 @@ struct CascadingProviderTests {
 	@Test(.timeLimit(.minutes(1)))
 	func `watch value prefers more specific value over less specific error`() async throws {
 		try await CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(values: ["a.setting": "specific"])),
 			.init(FailingProvider(failingKey: ["setting"])),
 		)
@@ -176,7 +176,7 @@ struct CascadingProviderTests {
 	@Test(.timeLimit(.minutes(1)))
 	func `watch value without value returns result of 1st lookup`() async throws {
 		try await CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: [:])),
 			.init(InMemoryProvider(name: "2nd", values: [:]), baseScope: ["tool"]),
 		)
@@ -192,7 +192,7 @@ struct CascadingProviderTests {
 	@Test(.timeLimit(.minutes(1)))
 	func `watch value encoded key names upstream provider of same type & cascaded key`() async throws {
 		try await CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: [:])),
 			.init(InMemoryProvider(name: "2nd", values: ["tool.a.setting": "2nd"]), baseScope: ["tool"]),
 		)
@@ -250,7 +250,7 @@ struct CascadingProviderTests {
 	@Test
 	func `fetch value cascades`() async throws {
 		let provider = CascadingProvider(
-			providers:
+			providers: // swiftformat:disable:next wrap
 			.init(InMemoryProvider(name: "1st", values: ["setting": "1st general"])),
 			.init(InMemoryProvider(name: "2nd", values: ["a.setting": "2nd specific"])),
 		)
@@ -492,7 +492,7 @@ struct CascadingProviderTests {
 	func `provider name`() {
 		#expect(
 			CascadingProvider(
-				providers:
+				providers: // swiftformat:disable:next wrap
 				.init(InMemoryProvider(name: "1st", values: [:])),
 				.init(InMemoryProvider(name: "2nd", values: [:])),
 			)
@@ -505,7 +505,7 @@ struct CascadingProviderTests {
 	func description() {
 		#expect(
 			CascadingProvider(
-				providers:
+				providers: // swiftformat:disable:next wrap
 				.init(InMemoryProvider(name: "1st", values: [:]), baseScope: ["org", "tool"], cascadeFloor: 1),
 				.init(InMemoryProvider(name: "2nd", values: [:]), baseScopeCascadeFloor: 0),
 			)

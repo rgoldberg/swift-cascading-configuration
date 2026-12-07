@@ -28,7 +28,7 @@ import CascadingConfiguration
 
 let config = ConfigReader(
   provider: CascadingProvider(
-    providers:
+    providers: // swiftformat:disable:next wrap
     .init(EnvironmentVariablesProvider(), baseScope: ["tool"]),
     .init(try await FileProvider<JSONSnapshot>(filePath: "tool.json")),
   ),
