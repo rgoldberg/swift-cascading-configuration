@@ -1,6 +1,7 @@
 ---
 paths:
   - '**/*.swift'
+  - README.md
 ---
 
 # Swift
@@ -108,6 +109,10 @@ Within this section & all subsections, `X` is a placeholder for any type name.
    - `f(array: [])`
    - `f(dictionary: [:])`
    - `xs.map { x -> Y in x.y }`
+
+In an example (e.g., in a DocC comment or in Markdown), a binding may take an
+explicit type instead of a cast (e.g., `let xs: [any X] = [a, b]`, instead of
+`let xs = [a, b] as [any X]`).
 
 ### Value Inlining / Binding
 
