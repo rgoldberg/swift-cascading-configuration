@@ -8,6 +8,7 @@ message: Use ', and' instead of '&' after a subordinate clause that the next con
 level: error
 nonword: true
 raw:
-# A qualifier (e.g., '& only if') never belongs to the subordinate clause before it, so a comma must end that clause
-- (?<=\b(?:because|if|once|that|unless|when|where|which|while|who|whose)(?:\s+[^\s&,.:;()]+){3,})
+# A qualifier (e.g., '& only if') never belongs to the subordinate clause before it, so a comma must end that clause;
+# the '/' that Vale keeps from each '///' line break is not a word
+- (?<=\b(?:because|if|once|that|unless|when|where|which|while|who|whose)(?:\s+(?:/+\s+)?[^\s&,.:;()/][^\s&,.:;()]*){3,})
 - \s+(?:/+\s*)?&\s+(?:/+\s*)?only\s+(?:/+\s*)?(?:after|before|down|if|once|up|when)\b
