@@ -66,7 +66,7 @@ Within this section & all subsections, `X` is a placeholder for any type name.
 ### Simple Preferences
 
 - Concise code to verbose code
-- Functional code to non-functional code
+- Functional code to nonfunctional code
 - Framework / library calls to custom code
 - Trailing closures to inline closures
 

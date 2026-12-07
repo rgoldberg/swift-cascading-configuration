@@ -6,7 +6,7 @@
 extends: existence
 message: Join the prefix 'non' to its word (e.g., 'nonempty')
 level: error
-ignorecase: true
 nonword: true
 tokens:
-- \bnon\s(?=[a-z])
+# Even across a line break
+- \b[Nn]on(?:\s+(?:/+\s*)?|-)(?=[a-z])

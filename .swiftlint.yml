@@ -102,7 +102,7 @@ custom_rules:
   unjoined_prefix:
     name: Unjoined Prefix
     # Matches every kind, because Vale does not read code (e.g., a raw identifier test name)
-    regex: \b[Nn]on (?=[a-z])
+    regex: \b[Nn]on[ -](?=[a-z])
     message: Join the prefix `non` to its word (e.g., `nonempty`)
   string_contraction:
     name: String Contraction

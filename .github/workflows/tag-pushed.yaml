@@ -30,7 +30,7 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
-    - name: 🏷 Reject non-version tag
+    - name: 🏷 Reject nonversion tag
       run: |
         readonly number='(0|[1-9][[:digit:]]*)'
         if [[ ! "${GITHUB_REF_NAME}" =~ "^${number}\.${number}\.${number}(-(alpha|beta|rc)\.${number})?$" ]]; then
