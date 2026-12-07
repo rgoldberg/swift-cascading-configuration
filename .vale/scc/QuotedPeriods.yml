@@ -8,4 +8,4 @@ message: Move the period that ends a sentence outside the closing quotation mark
 level: error
 nonword: true
 tokens:
-- (?<!(?:\A(?:/+\s*)?|[.!?]\s+(?:/+\s*)?)["“][^"”]*)(?<=\w)\.["”](?=\s|$)
+- (?<!(?:\A(?:/+\s*)?|[.!?]\s+(?:/+\s*)?)["“][^"”]*)(?<=\w)\.["”](?=\s*\z|\s+(?:/+\s+)?[^a-z\s/])
