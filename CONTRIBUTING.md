@@ -33,12 +33,8 @@ where `main` is the trunk.
 - Follow the [project guidelines](CLAUDE.md)
 - Run `Scripts/bootstrap` to install the tools used by `Scripts/format` &
   `Scripts/check`
-- Before committing:
-  - Run `Scripts/format` until it makes no modifications, reviewing each run's
-    modifications
-  - Run `Scripts/check` (with `-A` if Xcode is not installed), then fix every
-    failure that it reports, except that of `api-breakage` for an intentional
-    API break
+- Before committing, follow the steps in the [project
+  guidelines](CLAUDE.md#git-workflow)
 - Write tests
   - If you need help with tests, feel free to open a PR, then ask for help
 - Write commit messages per the [project guidelines](CLAUDE.md#git-workflow)
