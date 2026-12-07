@@ -115,6 +115,29 @@ markdownlint-cli2 -- "${markdown_files[@]/#/:}"
 
 if ! [[ -v 'received_flag[-V]' ]]; then
 	print_section '📖 Vale'
+	# Installs each grammar that .vale.ini lists, but that is not installed (e.g., in a new worktree), via vale sync,
+	# which downloads every grammar (or, without a network, fails after 30s), so it runs only when a grammar is missing; a
+	# failure only warns, because the Vale warning that the missing grammar causes fails the check below
+	vale_ini_lines=("${(@f)"$(<.vale.ini)"}")
+	# shellcheck disable=SC2034
+	readonly -a vale_ini_lines
+	# shellcheck disable=SC2206
+	readonly -a vale_grammars=(${(s:,:)${${(M)vale_ini_lines:#Grammars[[:space:]]#=*}#*=}//[[:space:]]/})
+	readonly vale_grammars_folder=.vale/config/grammars
+	# shellcheck disable=SC1036,SC2206
+	readonly -a installed_vale_grammars=(${vale_grammars_folder}/*.wasm(N:t:r))
+	# shellcheck disable=SC2206
+	readonly -a missing_vale_grammars=(${vale_grammars:|installed_vale_grammars})
+	if ((${#missing_vale_grammars})); then
+		if vale sync >/dev/null 2>&1; then
+			# shellcheck disable=SC1036,SC2034,SC2206
+			readonly -a synced_vale_grammars=(${vale_grammars_folder}/*.wasm(N:t:r))
+			print -rl -- "${(@)${(@)missing_vale_grammars:*synced_vale_grammars}/#/Installed Vale grammar }"
+		else
+			print -r -- 'Warning: vale sync failed to install each missing Vale grammar'\
+				"(${(j:, :)missing_vale_grammars}); run vale sync to see why" >&2
+		fi
+	fi
 	# Captures Vale's warnings (e.g., W101 for a grammar that vale sync has not installed, without which Vale reads each
 	# comment line separately, so it reports false findings), which Vale prints to stderr without failing
 	{
