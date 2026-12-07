@@ -77,7 +77,9 @@ which the package builds & passes all tests, as
      each run's modifications
   3. Repeatedly run `Scripts/check` (with `-A` if Xcode is not installed) & fix
      every failure until none are reported, skipping `Scripts/api-breakage` (via
-     `-S api-breakage`) only for an intentional API break
+     `-S api-breakage`) only for an intentional API break; ignore each `todo`
+     violation unless a release is being prepared, but never suppress one (e.g.,
+     via `// swiftlint:disable:next todo`)
   4. Manually check rules that linters do not enforce: Oxford commas; `second` &
      adjective `one` written as digits; `and` after a comma, which must separate
      distinct clauses or end a parenthetical or a subordinate clause; &
