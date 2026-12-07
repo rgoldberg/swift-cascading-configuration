@@ -101,8 +101,10 @@ custom_rules:
     message: Use shorthand argument names (e.g., `$0`) in a 1-line closure
   unjoined_prefix:
     name: Unjoined Prefix
-    # Matches every kind, because Vale does not read code (e.g., a raw identifier test name)
+    # Matches each unjoined prefix that scc.UnjoinedPrefix matches in a comment or a raw identifier, which Vale reads,
+    # but not in a string
     regex: \b[Nn]on[ -](?=[a-z])
+    match_kinds: [string]
     message: Join the prefix `non` to its word (e.g., `nonempty`)
   string_contraction:
     name: String Contraction
