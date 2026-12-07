@@ -103,7 +103,7 @@ custom_rules:
     name: Unjoined Prefix
     # Matches each unjoined prefix that scc.UnjoinedPrefix matches in a comment or a raw identifier, which Vale reads,
     # but not in a string
-    regex: \b[Nn]on[ -](?=[a-z])
+    regex: '\b[Nn]on(?: |-(?!nil\b))(?=[a-z])'
     match_kinds: [string]
     message: Join the prefix `non` to its word (e.g., `nonempty`)
   string_contraction:

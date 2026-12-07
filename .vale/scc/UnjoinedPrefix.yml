@@ -8,5 +8,5 @@ message: Join the prefix 'non' to its word (e.g., 'nonempty')
 level: error
 nonword: true
 tokens:
-# Even across a line break
-- \b[Nn]on(?:\s+(?:/+\s*)?|-)(?=[a-z])
+# Even across a line break, except in 'non-nil', which Swift's documentation writes
+- \b[Nn]on(?:\s+(?:/+\s*)?|-(?!nil\b))(?=[a-z])
